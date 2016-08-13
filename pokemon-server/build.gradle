@@ -33,7 +33,7 @@ repositories {
 dependencies {
     compile("org.springframework.boot:spring-boot-starter-web:${springBootVersion}")
     compile("org.springframework.boot:spring-boot-starter-actuator:${springBootVersion}")
-    compile("org.springframework.amqp:spring-rabbit:${springAMQPVersion}")
+    compile("org.springframework.boot:spring-boot-starter-amqp:${springBootVersion}")
     compile("javax.inject:javax.inject:1")
 
     testCompile "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
