@@ -1,0 +1,54 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}")
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'groovy'
+apply plugin: 'eclipse'
+apply plugin: 'idea'
+apply plugin: 'spring-boot'
+apply plugin: "application"
+
+version = "${version}"
+group = "${group}"
+mainClassName = "${springBootMainClassName}"
+
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+jar {
+    baseName = "${archivesBaseName}"
+    version =  "${version}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compile("org.springframework.boot:spring-boot-starter-web:${springBootVersion}")
+    compile("org.springframework.boot:spring-boot-starter-actuator:${springBootVersion}")
+    compile("org.springframework.amqp:spring-rabbit:${springAMQPVersion}")
+    compile("javax.inject:javax.inject:1")
+
+    testCompile "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
+    //testCompile group: 'org.springframework', name: 'spring-test', version: "${springVersion}"
+
+    testCompile group: 'org.codehaus.groovy', name: 'groovy-all', version: "${groovyVersion}"
+    testCompile(group: 'org.spockframework', name: 'spock-core', version: "${spockVersion}") {
+        exclude(module: 'groovy-all')
+    }
+
+    testCompile group: 'org.spockframework', name: 'spock-spring', version: "${spockVersion}"
+
+    //testCompile group: 'cglib', name: 'cglib-nodep', version:'2.2.2'
+}
+
+task wrapper(type: Wrapper) {
+    gradleVersion = '2.3'
+}
