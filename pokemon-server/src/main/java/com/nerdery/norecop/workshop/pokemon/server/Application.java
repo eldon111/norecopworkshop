@@ -3,6 +3,9 @@ package com.nerdery.norecop.workshop.pokemon.server;
 
 import java.util.Arrays;
 
+import com.fasterxml.jackson.databind.DeserializationConfig;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender;
 import org.apache.log4j.Logger;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -16,11 +19,11 @@ public class Application implements CommandLineRunner {
     private static final Logger LOG = Logger.getLogger(Application.class);
 
     @Autowired
-    public PokemonSendService sendService;
+    private PokemonService pokemonService;
 
     @Bean
-    public PokemonSendService pokemonSendService() {
-        return new PokemonSendService();
+    public PokemonService pokemonService() {
+        return new PokemonService();
     }
 
     public static void main(String[] args) {
@@ -38,7 +41,7 @@ public class Application implements CommandLineRunner {
     public void run(String... args) throws Exception {
         while(true) {
             Thread.sleep(3000);
-            sendService.sendPokemon();
+            pokemonService.sendWildPokemonEvent();
         }
     }
 }

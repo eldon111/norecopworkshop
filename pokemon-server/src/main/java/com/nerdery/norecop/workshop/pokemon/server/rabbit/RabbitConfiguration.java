@@ -1,11 +1,18 @@
 package com.nerdery.norecop.workshop.pokemon.server.rabbit;
 
-import org.springframework.amqp.core.*;
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfigurationProperties;
+import org.springframework.amqp.core.AmqpAdmin;
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.FanoutExchange;
+import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,9 +24,12 @@ public class RabbitConfiguration {
     public static final String WILD_POKEMON_QUEUE_NAME = "wild-pokemon";
     public static final String THROWN_POKEBALLS_QUEUE_NAME = "thrown-pokeballs";
 
+    @Autowired
+    RabbitConfigurationProperties rabbitConfigurationProperties;
+
     @Bean
     public ConnectionFactory connectionFactory() {
-        return new CachingConnectionFactory("localhost");
+        return new CachingConnectionFactory(rabbitConfigurationProperties.getHost());
     }
 
     @Bean

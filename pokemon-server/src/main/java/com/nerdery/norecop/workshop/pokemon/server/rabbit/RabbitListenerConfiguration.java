@@ -1,6 +1,5 @@
 package com.nerdery.norecop.workshop.pokemon.server.rabbit;
 
-import com.nerdery.norecop.workshop.pokemon.server.Receiver;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 import org.springframework.amqp.rabbit.listener.adapter.MessageListenerAdapter;
@@ -10,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitListenerConfiguration {
+
     @Autowired
     public ConnectionFactory connectionFactory;
 
@@ -23,12 +23,12 @@ public class RabbitListenerConfiguration {
     }
 
     @Bean
-    public Receiver receiver() {
-        return new Receiver();
+    public ThrownPokeballEventReceiver receiver() {
+        return new ThrownPokeballEventReceiver();
     }
 
     @Bean
-    public MessageListenerAdapter listenerAdapter(Receiver receiver) {
+    public MessageListenerAdapter listenerAdapter(ThrownPokeballEventReceiver receiver) {
         MessageListenerAdapter adapter =  new MessageListenerAdapter(receiver, "receiveMessage");
         adapter.setMessageConverter(null);
         return adapter;
