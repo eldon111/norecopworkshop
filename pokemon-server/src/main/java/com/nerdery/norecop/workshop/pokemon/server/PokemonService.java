@@ -12,11 +12,20 @@ public class PokemonService {
     PokemonSender pokemonSender;
 
     public void processThrownPokeballEvent(ThrownPokemonEvent thrownPokemonEvent) {
+        //TODO process an incoming event
+    }
 
+    public void runPokemonGeneration() throws InterruptedException {
+        while(true) {
+            //TODO make this more clever
+            Thread.sleep(3000);
+            sendWildPokemonEvent();
+        }
     }
 
     public void sendWildPokemonEvent() {
-        WildPokemonEvent wildPokemonEvent = new WildPokemonEvent();//TODO the thing
+        //TODO create the event more creatively
+        WildPokemonEvent wildPokemonEvent = new WildPokemonEvent();
         wildPokemonEvent.setId(UUID.randomUUID());
         wildPokemonEvent.setName("Magikarp");
         pokemonSender.sendPokemon(wildPokemonEvent);

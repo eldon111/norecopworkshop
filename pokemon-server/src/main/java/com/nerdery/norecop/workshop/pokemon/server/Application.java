@@ -39,9 +39,6 @@ public class Application implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        while(true) {
-            Thread.sleep(3000);
-            pokemonService.sendWildPokemonEvent();
-        }
+        pokemonService.runPokemonGeneration();
     }
 }
