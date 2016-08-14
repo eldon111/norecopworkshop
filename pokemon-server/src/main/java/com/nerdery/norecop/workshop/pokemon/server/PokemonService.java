@@ -1,6 +1,6 @@
 package com.nerdery.norecop.workshop.pokemon.server;
 
-import com.nerdery.norecop.workshop.pokemon.server.model.ThrownPokemonEvent;
+import com.nerdery.norecop.workshop.pokemon.server.model.ThrownPokeballEvent;
 import com.nerdery.norecop.workshop.pokemon.server.model.WildPokemonEvent;
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +11,7 @@ public class PokemonService {
     @Autowired
     PokemonSender pokemonSender;
 
-    public void processThrownPokeballEvent(ThrownPokemonEvent thrownPokemonEvent) {
+    public void processThrownPokeballEvent(ThrownPokeballEvent thrownPokeballEvent) {
         //TODO process an incoming event
     }
 
@@ -25,9 +25,7 @@ public class PokemonService {
 
     public void sendWildPokemonEvent() {
         //TODO create the event more creatively
-        WildPokemonEvent wildPokemonEvent = new WildPokemonEvent();
-        wildPokemonEvent.setId(UUID.randomUUID());
-        wildPokemonEvent.setName("Magikarp");
+        WildPokemonEvent wildPokemonEvent = new WildPokemonEvent(UUID.randomUUID(), "Magikarp");
         pokemonSender.sendPokemon(wildPokemonEvent);
     }
 }

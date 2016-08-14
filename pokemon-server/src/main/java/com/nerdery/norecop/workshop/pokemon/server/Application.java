@@ -5,6 +5,7 @@ import java.util.Arrays;
 
 import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nerdery.norecop.workshop.pokemon.server.model.WildPokemonEvent;
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender;
 import org.apache.log4j.Logger;
 import org.springframework.boot.CommandLineRunner;

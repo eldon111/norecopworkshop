@@ -55,3 +55,11 @@ compileJava.dependsOn(processResources)
 task wrapper(type: Wrapper) {
     gradleVersion = '2.3'
 }
+
+test {
+    exclude '**/integration/**'
+}
+
+task intTests(type: Test, dependsOn: testClasses) {
+    include '**/integration/**'
+}

@@ -15,11 +15,7 @@ public class RabbitListenerConfiguration {
 
     @Bean
     public SimpleMessageListenerContainer container(ConnectionFactory connectionFactory, MessageListenerAdapter listenerAdapter) {
-        SimpleMessageListenerContainer container = new SimpleMessageListenerContainer();
-        container.setConnectionFactory(connectionFactory);
-        container.setQueueNames(RabbitConfiguration.THROWN_POKEBALLS_QUEUE_NAME);
-        container.setMessageListener(listenerAdapter);
-        return container;
+        return createSimpleMessageListenerContainer(connectionFactory, listenerAdapter, RabbitConfiguration.THROWN_POKEBALLS_QUEUE_NAME);
     }
 
     @Bean
@@ -32,6 +28,14 @@ public class RabbitListenerConfiguration {
         MessageListenerAdapter adapter =  new MessageListenerAdapter(receiver, "receiveMessage");
         adapter.setMessageConverter(null);
         return adapter;
+    }
+
+    public static SimpleMessageListenerContainer createSimpleMessageListenerContainer(ConnectionFactory connectionFactory, MessageListenerAdapter listenerAdapter, String queueName) {
+        SimpleMessageListenerContainer container = new SimpleMessageListenerContainer();
+        container.setConnectionFactory(connectionFactory);
+        container.setQueueNames(queueName);
+        container.setMessageListener(listenerAdapter);
+        return container;
     }
 
 }
