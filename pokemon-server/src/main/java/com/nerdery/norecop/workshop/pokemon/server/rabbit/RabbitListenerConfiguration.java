@@ -1,5 +1,6 @@
 package com.nerdery.norecop.workshop.pokemon.server.rabbit;
 
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 import org.springframework.amqp.rabbit.listener.adapter.MessageListenerAdapter;

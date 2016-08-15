@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nerdery.norecop.workshop.pokemon.server.model.WildPokemonEvent;
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender;
+import com.nerdery.norecop.workshop.pokemon.server.service.PeriodicSightingService;
 import org.apache.log4j.Logger;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -20,12 +21,7 @@ public class Application implements CommandLineRunner {
     private static final Logger LOG = Logger.getLogger(Application.class);
 
     @Autowired
-    private PokemonService pokemonService;
-
-    @Bean
-    public PokemonService pokemonService() {
-        return new PokemonService();
-    }
+    private PeriodicSightingService periodicSightingService;
 
     public static void main(String[] args) {
         ApplicationContext ctx = SpringApplication.run(Application.class, args);
@@ -40,6 +36,6 @@ public class Application implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        pokemonService.runPokemonGeneration();
+        periodicSightingService.start();
     }
 }

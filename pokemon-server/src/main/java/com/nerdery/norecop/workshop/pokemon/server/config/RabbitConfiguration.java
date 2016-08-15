@@ -1,4 +1,4 @@
-package com.nerdery.norecop.workshop.pokemon.server.rabbit;
+package com.nerdery.norecop.workshop.pokemon.server.config;
 
 import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfigurationProperties;
 import org.springframework.amqp.core.AmqpAdmin;

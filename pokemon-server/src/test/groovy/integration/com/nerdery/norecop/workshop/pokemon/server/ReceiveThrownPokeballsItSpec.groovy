@@ -3,9 +3,9 @@ package integration.com.nerdery.norecop.workshop.pokemon.server
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.Application
-import com.nerdery.norecop.workshop.pokemon.server.PokemonService
+import com.nerdery.norecop.workshop.pokemon.server.service.PokemonService
 import com.nerdery.norecop.workshop.pokemon.server.model.ThrownPokeballEvent
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.RabbitConfiguration
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.ThrownPokeballEventReceiver
 import org.apache.log4j.Logger
 import org.springframework.amqp.core.AmqpAdmin

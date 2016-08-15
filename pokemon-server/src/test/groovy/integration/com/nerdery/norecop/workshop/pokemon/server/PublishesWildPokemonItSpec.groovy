@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.Application
 import com.nerdery.norecop.workshop.pokemon.server.model.WildPokemonEvent
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.RabbitConfiguration
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
 import org.apache.log4j.Logger
 import org.springframework.amqp.core.AmqpAdmin
 import org.springframework.amqp.core.BindingBuilder

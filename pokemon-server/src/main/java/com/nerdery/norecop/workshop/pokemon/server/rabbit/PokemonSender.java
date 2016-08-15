@@ -2,7 +2,8 @@ package com.nerdery.norecop.workshop.pokemon.server.rabbit;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nerdery.norecop.workshop.pokemon.server.model.WildPokemonEvent;
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration;
+import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
 import org.apache.log4j.Logger;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,20 +12,20 @@ public class PokemonSender {
     private static final Logger LOG = Logger.getLogger(PokemonSender.class);
 
     @Autowired
-    RabbitTemplate rabbitTemplate;
+    private RabbitTemplate rabbitTemplate;
 
     @Autowired
-    ObjectMapper objectMapper;
+    private ObjectMapper objectMapper;
 
-    public void sendPokemon(WildPokemonEvent wildPokemonEvent) {
-        LOG.info("Sending Pokemon: " + wildPokemonEvent);
+    public void sendPokemon(final PokemonSighting sighting) {
+        LOG.info("Sending Pokemon: " + sighting);
         try {
             rabbitTemplate.convertAndSend(
                     RabbitConfiguration.SERVER_EXCHANGE_NAME,
                     "",
-                    objectMapper.writeValueAsString(wildPokemonEvent));
+                    objectMapper.writeValueAsString(sighting));
         } catch (JsonProcessingException e) {
-            LOG.error("Could not write to json: " + wildPokemonEvent, e);
+            LOG.error("Could not write to json: " + sighting, e);
         }
     }
 }

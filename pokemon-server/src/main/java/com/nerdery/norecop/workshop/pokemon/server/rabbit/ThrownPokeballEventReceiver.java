@@ -1,7 +1,7 @@
 package com.nerdery.norecop.workshop.pokemon.server.rabbit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nerdery.norecop.workshop.pokemon.server.PokemonService;
+import com.nerdery.norecop.workshop.pokemon.server.service.PokemonService;
 import com.nerdery.norecop.workshop.pokemon.server.model.ThrownPokeballEvent;
 import org.apache.log4j.Logger;
 import org.springframework.amqp.core.Message;

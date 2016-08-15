@@ -1,0 +1,161 @@
+package com.nerdery.norecop.workshop.pokemon.server;
+
+import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.security.SecureRandom;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Helper class that loads Pokemon definitions into memory based on provided files.
+ */
+public class PokemonRegistry {
+    private static final Logger LOG = LoggerFactory.getLogger(PokemonRegistry.class);
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private final Set<PokemonSpecification> specifications;
+    private final PokemonSpecification[] selector;
+
+    private PokemonRegistry(final Set<PokemonSpecification> specifications) {
+        this.specifications = specifications;
+        selector = new PokemonSpecification[specifications.size()];
+        specifications.toArray(selector);
+    }
+
+    /**
+     * Select a random Pokemon with a randomized CP value.
+     *
+     * @return A random Pokemon.
+     */
+    public Pokemon randomPokemon() {
+        return generatePokemonFromSpecification(select());
+    }
+
+    /**
+     * Generate a randomized Pokemon of the specified name. No Pokemon will be produced if the registry does not
+     * contain a definition of the given Pokemon.
+     *
+     * @param name The name of the Pokemon to generate.
+     * @return The new Pokemon.
+     */
+    public Optional<Pokemon> randomPokemon(final String name) {
+        return specifications.stream()
+                .filter(p -> p.getName().equals(name))
+                .findFirst()
+                .map(this::generatePokemonFromSpecification);
+    }
+
+    /**
+     * Get the complete set of specifications.
+     *
+     * @return The list of loaded Pokemon specifications.
+     */
+    public Set<PokemonSpecification> getLoadedPokemon() {
+        return specifications;
+    }
+
+    private Pokemon generatePokemonFromSpecification(final PokemonSpecification specification) {
+        return new Pokemon(specification.getName(), determineCapturePoints(specification));
+    }
+
+    private PokemonSpecification select() {
+        return selector[RANDOM.nextInt(selector.length)];
+    }
+
+    private int determineCapturePoints(final PokemonSpecification specification) {
+        return RANDOM.nextInt(specification.getMaximumCapturePoints()) + specification.getMinimumCapturePoints();
+    }
+
+    /**
+     * Helper creator function that loads Pokemon specifications from a file and produce a new Registry.
+     *
+     * @param resource The resource to load.
+     * @return The new PokemonRegistry.
+     */
+    public static PokemonRegistry fromResource(final String resource) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(PokemonRegistry.class.getClassLoader().getResourceAsStream(resource)))) {
+            final Set<PokemonSpecification> specifications = new HashSet<>();
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    final PokemonSpecification specification = parseLine(line.trim());
+                    if (specification != null) {
+                        specifications.add(specification);
+                    }
+                }
+            }
+
+            return new PokemonRegistry(specifications);
+        } catch (final IOException e) {
+            LOG.error("Failed to load Pokemon Registry!");
+            throw new IllegalStateException("Failed to load Pokemon Registry!", e);
+        }
+    }
+
+    private static PokemonSpecification parseLine(final String line) {
+        final String[] splits = line.split(",");
+        if (splits.length == 3) {
+            return new PokemonSpecification(
+                    splits[0],
+                    Integer.parseInt(splits[1]),
+                    Integer.parseInt(splits[2])
+            );
+        }
+
+        return null;
+    }
+
+    public static class PokemonSpecification {
+        private final String name;
+        private final int minimumCapturePoints;
+        private final int maximumCapturePoints;
+
+        public PokemonSpecification(final String name,
+                             final int minimumCapturePoints,
+                             final int maximumCapturePoints) {
+            this.name = name;
+            this.minimumCapturePoints = minimumCapturePoints;
+            this.maximumCapturePoints = maximumCapturePoints;
+        }
+
+        String getName() {
+            return name;
+        }
+
+        int getMinimumCapturePoints() {
+            return minimumCapturePoints;
+        }
+
+        int getMaximumCapturePoints() {
+            return maximumCapturePoints;
+        }
+
+        public boolean equals(Object other) {
+            if (other != null && other instanceof PokemonSpecification) {
+                final PokemonSpecification specification = (PokemonSpecification) other;
+                return new EqualsBuilder()
+                        .append(name, specification.name)
+                        .append(minimumCapturePoints, specification.minimumCapturePoints)
+                        .append(maximumCapturePoints, specification.maximumCapturePoints)
+                        .isEquals();
+            }
+
+            return false;
+        }
+
+        public int hashCode() {
+            return new HashCodeBuilder()
+                    .append(name)
+                    .append(minimumCapturePoints)
+                    .append(maximumCapturePoints).toHashCode();
+        }
+    }
+}
