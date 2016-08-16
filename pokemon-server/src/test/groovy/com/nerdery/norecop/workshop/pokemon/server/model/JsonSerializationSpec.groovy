@@ -2,13 +2,15 @@ package com.nerdery.norecop.workshop.pokemon.server.model
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.test.JsonHelper
+import com.nerdery.norecop.workshop.pokemon.server.test.PokemonHelper
 import spock.lang.Specification
 
 class JsonSerializationSpec extends Specification {
     private static final ObjectMapper OBJECT_MAPPER = JsonHelper.OBJECT_MAPPER;
 
-    private final def pokemon = Pokemon.newPokemon("Charmander").withCapturePoints(10).build()
-    private final def location = new Location(3, 7)
+    private final def pokemon = PokemonHelper.POKEMON
+    private final def location = PokemonHelper.LOCATION
+    private final def sighting = PokemonHelper.SIGHTING
 
     def "serialize a Pokemon to bytes, and parse those bytes"() {
         setup:
@@ -30,12 +32,6 @@ class JsonSerializationSpec extends Specification {
 
     def "serialize a PokemonSighting to bytes, and parse those bytes"() {
         setup:
-        def sighting = PokemonSighting.newSighting()
-                .withRandomId()
-                .withLocation(location)
-                .withPokemon(pokemon)
-                .withNow()
-                .build()
         def bytes = OBJECT_MAPPER.writeValueAsBytes(sighting)
         def parsed = OBJECT_MAPPER.readValue(bytes, PokemonSighting.class)
 

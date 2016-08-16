@@ -1,7 +1,11 @@
 package com.nerdery.norecop.workshop.pokemon.server.config;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.nerdery.norecop.workshop.pokemon.server.PokemonRegistry;
 import com.nerdery.norecop.workshop.pokemon.server.model.CoordinateSystem;
+import com.nerdery.norecop.workshop.pokemon.server.model.Location;
+import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
 import com.nerdery.norecop.workshop.pokemon.server.service.PeriodicSightingService;
 import com.nerdery.norecop.workshop.pokemon.server.service.PokemonService;
 import org.springframework.context.annotation.Bean;
@@ -9,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
 import javax.inject.Inject;
+import java.util.concurrent.TimeUnit;
 
 @Configuration
 public class PokemonWorldConfiguration {
@@ -33,6 +38,14 @@ public class PokemonWorldConfiguration {
         return new PeriodicSightingService.Configuration(
                 env.getRequiredProperty("pokemon.sightings.delay.millis", Integer.class)
         );
+    }
+
+    @Bean
+    public Cache<Location, PokemonSighting> getPokemonSightingCache() {
+        return CacheBuilder.newBuilder().expireAfterWrite(
+                env.getRequiredProperty("pokemon.sightings.cache.ttl.seconds", Long.class),
+                TimeUnit.SECONDS
+        ).build();
     }
 
     @Bean

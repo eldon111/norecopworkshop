@@ -39,4 +39,8 @@ public class Location implements Serializable {
     public int hashCode() {
         return new HashCodeBuilder().append(x).append(y).toHashCode();
     }
+
+    public String toString() {
+        return "(" + x + "," + y + ")";
+    }
 }

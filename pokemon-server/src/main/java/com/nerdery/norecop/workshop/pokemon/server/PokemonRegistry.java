@@ -100,6 +100,10 @@ public class PokemonRegistry {
         }
     }
 
+    public static PokemonRegistry fromSpecifications(final Set<PokemonSpecification> specifications) {
+        return new PokemonRegistry(specifications);
+    }
+
     private static PokemonSpecification parseLine(final String line) {
         final String[] splits = line.split(",");
         if (splits.length == 3) {

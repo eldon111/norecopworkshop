@@ -2,9 +2,9 @@ package com.nerdery.norecop.workshop.pokemon.server.test
 
 import com.nerdery.norecop.workshop.pokemon.server.PokemonRegistry
 
-public class RegistryHelper {
-    public static String REGISTRY_RESOURCE = "test-registry"
-    public static Set<PokemonRegistry.PokemonSpecification> EXPECTED_POKEMON = loadExpectedPokemon()
+public final class RegistryHelper {
+    public static final String REGISTRY_RESOURCE = "test-registry"
+    public static final Set<PokemonRegistry.PokemonSpecification> EXPECTED_POKEMON = loadExpectedPokemon()
 
     private static Set<PokemonRegistry.PokemonSpecification> loadExpectedPokemon() {
         final Set<PokemonRegistry.PokemonSpecification> specifications = new HashSet<>()
@@ -13,4 +13,6 @@ public class RegistryHelper {
         specifications.add(new PokemonRegistry.PokemonSpecification("Bulbasaur", 3, 100))
         return specifications
     }
+
+    public static final PokemonRegistry REGISTRY = PokemonRegistry.fromSpecifications(EXPECTED_POKEMON);
 }

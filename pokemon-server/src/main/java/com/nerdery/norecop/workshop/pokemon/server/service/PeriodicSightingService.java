@@ -4,6 +4,8 @@ import com.nerdery.norecop.workshop.pokemon.server.PokemonRegistry;
 import com.nerdery.norecop.workshop.pokemon.server.model.CoordinateSystem;
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,50 +18,53 @@ import java.util.TimerTask;
  */
 @Service
 public class PeriodicSightingService {
-    @Autowired
+    private static final Logger LOG = LoggerFactory.getLogger(PeriodicSightingService.class);
+
     private PokemonRegistry registry;
-
-    @Autowired
     private CoordinateSystem coordinateSystem;
-
-    @Autowired
+    private SightingCacheService sightingCacheService;
     private PokemonSender sender;
-
-    @Autowired
     private Configuration configuration;
 
     private final Timer timer = new Timer();
 
+    @Autowired
     public PeriodicSightingService(final PokemonRegistry registry,
                                    final CoordinateSystem coordinateSystem,
+                                   final SightingCacheService sightingCacheService,
                                    final PokemonSender sender,
                                    final Configuration configuration) {
         this.registry = registry;
         this.coordinateSystem = coordinateSystem;
+        this.sightingCacheService = sightingCacheService;
         this.sender = sender;
         this.configuration = configuration;
     }
 
     public void start() {
+        LOG.info("[STARTUP] Initializing the sighting service with {}ms between sightings.", configuration.getMillisBetweenSightings());
         timer.schedule(new TimerTask() {
             @Override
             public void run() {
-                provideRandomizedPokemonSighting();
+                final PokemonSighting sighting = getRandomizedPokemonSighting();
+                sightingCacheService.registerSighting(sighting);
+                sender.sendPokemon(sighting);
             }
         }, 0L, configuration.getMillisBetweenSightings());
     }
 
     public void stop() {
+        LOG.debug("[SHUTDOWN] Shutting down the sighting service.");
         timer.cancel();
     }
 
-    private void provideRandomizedPokemonSighting() {
-        sender.sendPokemon(PokemonSighting.newSighting()
+    private PokemonSighting getRandomizedPokemonSighting() {
+        return PokemonSighting.newSighting()
                 .withRandomId()
                 .withLocation(coordinateSystem.randomLocation())
                 .withPokemon(registry.randomPokemon())
                 .withNow()
-                .build());
+                .build();
     }
 
     public static final class Configuration {
