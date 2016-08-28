@@ -5,7 +5,6 @@ import com.nerdery.norecop.workshop.pokemon.server.Application
 import com.nerdery.norecop.workshop.pokemon.server.model.Location
 import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
-
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender
 import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
 import org.slf4j.Logger
@@ -17,12 +16,14 @@ import org.springframework.amqp.core.Message
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.SpringApplicationContextLoader
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
 import spock.lang.Specification
+import spock.lang.Stepwise
 
-@ContextConfiguration(classes = [Application])
+@ContextConfiguration(classes = [Application], loader = SpringApplicationContextLoader)
 @ActiveProfiles("integration")
 @TestPropertySource(locations = "classpath:application-integration.properties")
 class PublishesWildPokemonItSpec extends Specification {
