@@ -7,25 +7,34 @@ import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
 import org.apache.log4j.Logger;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+/**
+ * Service for sending Pokemon Sightings over RabbitMQ.
+ */
+@Service
 public class PokemonSender {
     private static final Logger LOG = Logger.getLogger(PokemonSender.class);
 
-    @Autowired
-    private RabbitTemplate rabbitTemplate;
+    private final RabbitTemplate rabbitTemplate;
+    private final ObjectMapper objectMapper;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    public PokemonSender(final RabbitTemplate rabbitTemplate,
+                         final ObjectMapper objectMapper) {
+        this.rabbitTemplate = rabbitTemplate;
+        this.objectMapper = objectMapper;
+    }
 
     public void sendPokemon(final PokemonSighting sighting) {
-        LOG.info("Sending Pokemon: " + sighting);
+        LOG.debug("Sending Pokemon: " + sighting);
         try {
             rabbitTemplate.convertAndSend(
                     RabbitConfiguration.SERVER_EXCHANGE_NAME,
                     "",
                     objectMapper.writeValueAsString(sighting));
-        } catch (JsonProcessingException e) {
-            LOG.error("Could not write to json: " + sighting, e);
+        } catch (final JsonProcessingException e) {
+            LOG.error("Failed to convert Pokemon sighting to JSON.", e);
         }
     }
 }

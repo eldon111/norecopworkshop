@@ -1,0 +1,47 @@
+package com.nerdery.norecop.workshop.pokemon.server.service;
+
+import com.nerdery.norecop.workshop.pokemon.server.model.PokeballThrow;
+import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.Optional;
+
+/**
+ * Service that takes valid Pokeball Throws and determines whether or not a Pokemon was captured.
+ */
+public class PokeballThrowConsumer {
+    private static final Logger LOG = LoggerFactory.getLogger(PokeballThrowConsumer.class);
+
+    private final SightingCacheService sightingCacheService;
+    private final CaptureCacheService captureCacheService;
+
+    @Autowired
+    public PokeballThrowConsumer(final SightingCacheService sightingCacheService,
+                                 final CaptureCacheService captureCacheService) {
+        this.sightingCacheService = sightingCacheService;
+        this.captureCacheService = captureCacheService;
+    }
+
+    public void handlePokeballThrow(final PokeballThrow pokeballThrow) {
+        final Optional<PokemonSighting> sighting = sightingCacheService.checkLocation(pokeballThrow.getLocation());
+
+        if (sighting.isPresent()) {
+            handleCapture(pokeballThrow, sighting.get());
+        } else {
+            handleMiss(pokeballThrow);
+        }
+    }
+
+    private void handleCapture(final PokeballThrow pokeballThrow, final PokemonSighting sighting) {
+        LOG.info("[{}] Trainer captured Pokemon \'{}\' with {} CP at Location {}", pokeballThrow.getTrainerName(),
+                sighting.getPokemon().getName(), sighting.getPokemon().getCapturePoints(), pokeballThrow.getLocation());
+        captureCacheService.capturePokemon(pokeballThrow.getTrainerName(), sighting.getPokemon());
+    }
+
+    private void handleMiss(final PokeballThrow pokeballThrow) {
+        LOG.info("[{}] Trainer threw a Pokeball at Location {} and missed!", pokeballThrow.getTrainerName(),
+                pokeballThrow.getLocation());
+    }
+}

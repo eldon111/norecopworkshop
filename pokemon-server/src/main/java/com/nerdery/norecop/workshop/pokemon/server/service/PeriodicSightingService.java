@@ -14,7 +14,9 @@ import java.util.TimerTask;
 
 /**
  * Service that generates Pokemon sightings at regular intervals.
- * This service operates off of a fixed delay (in milliseconds) between sightings.
+ *
+ * This service operates off of a fixed delay (in milliseconds) between sightings. Each generated sighting is cached
+ * and made available for Pokeball throws.
  */
 @Service
 public class PeriodicSightingService {
@@ -41,6 +43,9 @@ public class PeriodicSightingService {
         this.configuration = configuration;
     }
 
+    /**
+     * Start a periodic process that generates new sightings.
+     */
     public void start() {
         LOG.info("[STARTUP] Initializing the sighting service with {}ms between sightings.", configuration.getMillisBetweenSightings());
         timer.schedule(new TimerTask() {
