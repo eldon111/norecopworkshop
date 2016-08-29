@@ -24,7 +24,7 @@ public class CaptureCacheService {
 
     public List<Pokemon> getPokemonForTrainer(final String trainerName) {
         final List<Pokemon> pokemon = new ArrayList<>();
-        pokemon.addAll(getOrCreateTrainer(trainerName));
+        pokemon.addAll(getOrEmptyTrainer(trainerName));
         return pokemon;
     }
 
@@ -48,5 +48,14 @@ public class CaptureCacheService {
         }
 
         return trainerQueue;
+    }
+
+    private ConcurrentLinkedQueue<Pokemon> getOrEmptyTrainer(final String trainerName) {
+        ConcurrentLinkedQueue<Pokemon> trainerQueue = captures.get(trainerName);
+        if (trainerQueue == null) {
+            return new ConcurrentLinkedQueue<>();
+        } else {
+            return trainerQueue;
+        }
     }
 }

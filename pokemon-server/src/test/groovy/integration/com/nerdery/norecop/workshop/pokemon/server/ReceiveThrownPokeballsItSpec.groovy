@@ -3,24 +3,30 @@ package integration.com.nerdery.norecop.workshop.pokemon.server
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.Application
-import com.nerdery.norecop.workshop.pokemon.server.service.PokemonService
-import com.nerdery.norecop.workshop.pokemon.server.model.ThrownPokeballEvent
 import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
+import com.nerdery.norecop.workshop.pokemon.server.model.Location
+import com.nerdery.norecop.workshop.pokemon.server.model.PokeballThrow
+import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon
+import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.ThrownPokeballEventReceiver
-import org.apache.log4j.Logger
+import com.nerdery.norecop.workshop.pokemon.server.service.CaptureCacheService
+import com.nerdery.norecop.workshop.pokemon.server.service.PokeballThrowConsumer
+import com.nerdery.norecop.workshop.pokemon.server.service.SightingCacheService
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.amqp.core.AmqpAdmin
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
+import org.springframework.test.context.TestPropertySource
 import spock.lang.Specification
-
-import java.util.concurrent.CountDownLatch
 
 @ContextConfiguration(classes = [Application])
 @ActiveProfiles("integration")
+@TestPropertySource(locations = "classpath:application-integration.properties")
 class ReceiveThrownPokeballsItSpec extends Specification {
-    Logger LOG = Logger.getLogger(ReceiveThrownPokeballsItSpec.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ReceiveThrownPokeballsItSpec.class);
 
     @Autowired
     ObjectMapper objectMapper
@@ -29,51 +35,61 @@ class ReceiveThrownPokeballsItSpec extends Specification {
     RabbitTemplate rabbitTemplate
 
     @Autowired
-    AmqpAdmin admin
+    SightingCacheService sightingCacheService
 
     @Autowired
-    ThrownPokeballEventReceiver thrownPokeballEventReceiver
-
-    ITPokemonService itPokemonService = new ITPokemonService()
+    CaptureCacheService captureCacheService
 
     def "make wild pokemon available on an arbitrary queue with bindings"() {
         given:
-        thrownPokeballEventReceiver.pokemonService = itPokemonService
-        itPokemonService.latch = new CountDownLatch(1)
-        itPokemonService.events = []
+        final Location location = new Location(1, 1)
+        final Pokemon pokemon = Pokemon.newPokemon("Charmander").withCapturePoints(99).build()
+        final String trainer = "trainer"
+        final PokeballThrow pokeballThrow = new PokeballThrow(location, trainer)
+        final PokemonSighting sighting = PokemonSighting.newSighting()
+                .withRandomId()
+                .withLocation(location)
+                .withPokemon(pokemon)
+                .withNow()
+                .build()
 
-        ThrownPokeballEvent event = new ThrownPokeballEvent(UUID.randomUUID(), "Pikachu")
+        sightingCacheService.registerSighting(sighting)
 
         when:
-        sendPokeball(event)
+        throwPokeball(pokeballThrow)
 
         then:
-        itPokemonService.latch.await()
-        itPokemonService.events.contains(event)
-        itPokemonService.events.size() == 1
+        trainerCapturedPokemon(trainer, pokemon, 5000L, 50L)
     }
 
-    void sendPokeball(ThrownPokeballEvent thrownPokemonEvent) {
-        LOG.info("Sending Pokemon: " + thrownPokemonEvent);
+    private void throwPokeball(final PokeballThrow pokeballThrow) {
         try {
             rabbitTemplate.convertAndSend(
                     RabbitConfiguration.CLIENT_EXCHANGE_NAME,
-                    "couldbeanything",
-                    objectMapper.writeValueAsString(thrownPokemonEvent));
-        } catch (JsonProcessingException e) {
-            LOG.error("Could not write to json: " + thrownPokemonEvent, e);
+                    RabbitConfiguration.SIGHTING_ROUTING_KEY,
+                    objectMapper.writeValueAsString(pokeballThrow)
+            );
+            Thread.sleep(100L);
+        } catch (final IOException e) {
+            throw new RuntimeException(e)
         }
     }
-}
 
-class ITPokemonService extends PokemonService {
-    CountDownLatch latch
+    private boolean trainerCapturedPokemon(final String trainer,
+                                           final Pokemon pokemon,
+                                           final long timeout,
+                                           final long increment) {
+        boolean isCaptured = false;
+        long elapsedSleep = 0L;
 
-    List<ThrownPokeballEvent> events = []
+        while (!isCaptured && elapsedSleep < timeout) {
+            isCaptured = captureCacheService.getPokemonForTrainer(trainer).contains(pokemon)
+            if (!isCaptured) {
+                Thread.sleep(increment)
+                elapsedSleep += increment
+            }
+        }
 
-    @Override
-    void processThrownPokeballEvent(ThrownPokeballEvent thrownPokemonEvent) {
-        events += thrownPokemonEvent
-        latch.countDown()
+        return isCaptured;
     }
 }

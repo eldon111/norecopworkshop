@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
+import javax.annotation.PreDestroy;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -46,18 +48,25 @@ public class PeriodicSightingService {
     /**
      * Start a periodic process that generates new sightings.
      */
+    @PostConstruct
     public void start() {
-        LOG.info("[STARTUP] Initializing the sighting service with {}ms between sightings.", configuration.getMillisBetweenSightings());
-        timer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                final PokemonSighting sighting = getRandomizedPokemonSighting();
-                sightingCacheService.registerSighting(sighting);
-                sender.sendPokemon(sighting);
-            }
-        }, 0L, configuration.getMillisBetweenSightings());
+        if (configuration.isEnabled()) {
+            LOG.info("[STARTUP] Initializing the sighting service with {}ms between sightings. (Startup Delay = {}ms)",
+                    configuration.getMillisBetweenSightings(), configuration.getMillisInitialDelay());
+            timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    final PokemonSighting sighting = getRandomizedPokemonSighting();
+                    sightingCacheService.registerSighting(sighting);
+                    sender.sendPokemon(sighting);
+                }
+            }, configuration.getMillisInitialDelay(), configuration.getMillisBetweenSightings());
+        } else {
+            LOG.warn("[STARTUP] The PeriodicSightingService is disabled by configuration - no Pokemon Sightings will be generated.");
+        }
     }
 
+    @PreDestroy
     public void stop() {
         LOG.debug("[SHUTDOWN] Shutting down the sighting service.");
         timer.cancel();
@@ -73,14 +82,28 @@ public class PeriodicSightingService {
     }
 
     public static final class Configuration {
+        private final boolean enabled;
         private final int millisBetweenSightings;
+        private final int millisInitialDelay;
 
-        public Configuration(final int millisBetweenSightings) {
+        public Configuration(final boolean enabled,
+                             final int millisBetweenSightings,
+                             final int millisInitialDelay) {
+            this.enabled = enabled;
             this.millisBetweenSightings = millisBetweenSightings;
+            this.millisInitialDelay = millisInitialDelay;
+        }
+
+        boolean isEnabled() {
+            return enabled;
         }
 
         int getMillisBetweenSightings() {
             return millisBetweenSightings;
+        }
+
+        int getMillisInitialDelay() {
+            return millisInitialDelay;
         }
     }
 }

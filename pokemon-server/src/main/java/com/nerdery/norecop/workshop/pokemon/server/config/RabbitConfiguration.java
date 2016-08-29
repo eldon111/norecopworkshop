@@ -12,6 +12,7 @@ import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,28 +20,25 @@ import org.springframework.context.annotation.Primary;
 
 @Configuration
 public class RabbitConfiguration {
-
-    public static final String SERVER_EXCHANGE_NAME= "server.ex";
-    public static final String CLIENT_EXCHANGE_NAME = "client.ex";
-    public static final String WILD_POKEMON_QUEUE_NAME = "wild-pokemon";
+    public static final String SERVER_EXCHANGE_NAME= "pokemon.server.ex";
+    public static final String CLIENT_EXCHANGE_NAME = "pokemon.client.ex";
+    public static final String POKEMON_SIGHTINGS_QUEUE_NAME = "pokemon-sightings";
     public static final String THROWN_POKEBALLS_QUEUE_NAME = "thrown-pokeballs";
-
-    @Autowired
-    RabbitConfigurationProperties rabbitConfigurationProperties;
+    public static final String SIGHTING_ROUTING_KEY = "sighting";
 
     @Bean
-    public ConnectionFactory connectionFactory() {
+    public ConnectionFactory connectionFactory(final RabbitConfigurationProperties rabbitConfigurationProperties) {
         return new CachingConnectionFactory(rabbitConfigurationProperties.getHost());
     }
 
     @Bean
-    public AmqpAdmin amqpAdmin() {
-        return new RabbitAdmin(connectionFactory());
+    public AmqpAdmin amqpAdmin(final ConnectionFactory connectionFactory) {
+        return new RabbitAdmin(connectionFactory);
     }
 
     @Bean
-    public RabbitTemplate rabbitTemplate() {
-        return new RabbitTemplate(connectionFactory());
+    public RabbitTemplate rabbitTemplate(final ConnectionFactory connectionFactory) {
+        return new RabbitTemplate(connectionFactory);
     }
 
     @Bean(name = "server-exchange")
@@ -53,31 +51,22 @@ public class RabbitConfiguration {
         return new TopicExchange(CLIENT_EXCHANGE_NAME);
     }
 
-    /**
-     *
-     * @return
-     */
     @Bean
-    public Binding inBoundPokeballBinding() {
-        return BindingBuilder.bind(pokeballQueue()).to(clientExchange()).with("*");
+    public Binding inBoundPokeballBinding(@Qualifier("thrown-pokeballs-queue") final Queue queue,
+                                          @Qualifier("client-exchange") final TopicExchange exchange) {
+        return BindingBuilder.bind(queue).to(exchange).with("*");
     }
 
-    /**
-     * TODO. clients will have to set up their own queues and bindings
-     *
-     * A fanout exchange doens't use a topc, so all users on a queue bound to this queue will get all messages.
-     * Could switch to direct exchange
-     * @return
-     */
     @Bean
-    public Binding outBoundPokemonBinding() {
-        return BindingBuilder.bind(pokemonQueue()).to(serverExchange());
+    public Binding outBoundPokemonBinding(@Qualifier("pokemon-queue") final Queue queue,
+                                          @Qualifier("server-exchange") final FanoutExchange exchange) {
+        return BindingBuilder.bind(queue).to(exchange);
     }
 
 
     @Bean(name = "pokemon-queue")
     public Queue pokemonQueue() {
-        return new Queue(WILD_POKEMON_QUEUE_NAME);
+        return new Queue(POKEMON_SIGHTINGS_QUEUE_NAME);
     }
 
     @Bean(name = "thrown-pokeballs-queue")

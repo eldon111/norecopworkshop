@@ -5,12 +5,14 @@ import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 /**
  * Service that takes valid Pokeball Throws and determines whether or not a Pokemon was captured.
  */
+@Component
 public class PokeballThrowConsumer {
     private static final Logger LOG = LoggerFactory.getLogger(PokeballThrowConsumer.class);
 
