@@ -4,7 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration;
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class PokemonSender {
-    private static final Logger LOG = Logger.getLogger(PokemonSender.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PokemonSender.class);
 
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
@@ -27,12 +28,13 @@ public class PokemonSender {
     }
 
     public void sendPokemon(final PokemonSighting sighting) {
-        LOG.debug("Sending Pokemon: " + sighting);
         try {
+            final String json = objectMapper.writeValueAsString(sighting);
+            LOG.debug("Sending new Pokemon Sighting: {}", json);
             rabbitTemplate.convertAndSend(
                     RabbitConfiguration.SERVER_EXCHANGE_NAME,
                     "",
-                    objectMapper.writeValueAsString(sighting));
+                    json);
         } catch (final JsonProcessingException e) {
             LOG.error("Failed to convert Pokemon sighting to JSON.", e);
         }
