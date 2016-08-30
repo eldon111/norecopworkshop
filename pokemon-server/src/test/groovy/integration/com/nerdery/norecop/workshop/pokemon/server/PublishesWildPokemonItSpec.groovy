@@ -2,10 +2,14 @@ package integration.com.nerdery.norecop.workshop.pokemon.server
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.Application
-import com.nerdery.norecop.workshop.pokemon.server.model.WildPokemonEvent
+import com.nerdery.norecop.workshop.pokemon.server.model.Location
+import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon
+import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
+
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.RabbitConfiguration
-import org.apache.log4j.Logger
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.amqp.core.AmqpAdmin
 import org.springframework.amqp.core.BindingBuilder
 import org.springframework.amqp.core.FanoutExchange
@@ -15,12 +19,14 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
+import org.springframework.test.context.TestPropertySource
 import spock.lang.Specification
 
 @ContextConfiguration(classes = [Application])
 @ActiveProfiles("integration")
+@TestPropertySource(locations = "classpath:application-integration.properties")
 class PublishesWildPokemonItSpec extends Specification {
-    Logger LOG = Logger.getLogger(PublishesWildPokemonItSpec.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PublishesWildPokemonItSpec.class);
 
     @Autowired
     PokemonSender pokemonSender
@@ -34,69 +40,73 @@ class PublishesWildPokemonItSpec extends Specification {
     @Autowired
     AmqpAdmin admin
 
+    private final Location location = new Location(1, 1)
+    private final Pokemon pokemon = Pokemon.newPokemon("Charmander").withCapturePoints(99).build()
+    private final PokemonSighting sighting = PokemonSighting.newSighting()
+            .withRandomId()
+            .withLocation(location)
+            .withPokemon(pokemon)
+            .withNow()
+            .build()
+
     def "make wild pokemon available on an arbitrary queue with bindings"() {
         given:
-        String queueName = "some.queue.${UUID.randomUUID()}"
-        createAndBindWildPokemonClientQueue(admin, queueName)
-
-        WildPokemonEvent event = new WildPokemonEvent(UUID.randomUUID(), "Pikachu")
-        WildPokemonEvent received = null
+        final String queueName = "it.test.queue.${UUID.randomUUID()}"
+        createAndBindClientQueue(admin, queueName)
 
         when:
-        pokemonSender.sendPokemon(event)
-        received = receiveMessage(queueName)
+        pokemonSender.sendPokemon(sighting)
 
         then:
-        received == event
+        receiveMessage(queueName) == sighting
+        receiveMessage(RabbitConfiguration.POKEMON_SIGHTINGS_QUEUE_NAME) == sighting
+        destroyQueues(admin, [queueName])
     }
 
     def "make wild pokemon available on many arbitrary queues with bindings"() {
         given:
-        List<String> queues = [
-                "some.queue.${UUID.randomUUID()}",
-                "some.queue.${UUID.randomUUID()}",
-                "some.queue.${UUID.randomUUID()}",
-                "some.queue.${UUID.randomUUID()}",
-                "some.queue.${UUID.randomUUID()}"]
+        final List<String> queues = [
+                "it.test.queue.${UUID.randomUUID()}",
+                "it.test.queue.${UUID.randomUUID()}",
+                "it.test.queue.${UUID.randomUUID()}",
+                "it.test.queue.${UUID.randomUUID()}",
+                "it.test.queue.${UUID.randomUUID()}"
+        ]
 
-        queues.each { createAndBindWildPokemonClientQueue(admin, it)}
+        queues.each { createAndBindClientQueue(admin, it) }
 
-        WildPokemonEvent event = new WildPokemonEvent(UUID.randomUUID(), "Magikarp")
-
-        List<WildPokemonEvent> received = []
+        final List<PokemonSighting> received = []
 
         when:
-        pokemonSender.sendPokemon(event)
-        queues.each{
-            received += receiveMessage(it)
-        }
+        pokemonSender.sendPokemon(sighting)
+        queues.each { received += receiveMessage(it) }
 
         then:
         received.size() == queues.size()
-        received.inject(true) { result, next -> result && (next == event)}
+        received.inject(true) { result, next -> result && (next == sighting) }
+        receiveMessage(RabbitConfiguration.POKEMON_SIGHTINGS_QUEUE_NAME) == sighting
+        destroyQueues(admin, queues)
     }
 
-    class EventContainer {
-        String queueName
-        WildPokemonEvent event
-        WildPokemonEvent received
-    }
-
-    private void createAndBindWildPokemonClientQueue(AmqpAdmin admin, String queueName) {
-        Queue clientQueue = new Queue(queueName)
-        FanoutExchange serverExchange = new FanoutExchange(RabbitConfiguration.SERVER_EXCHANGE_NAME)
+    private static void createAndBindClientQueue(final AmqpAdmin admin, final String queueName) {
+        final Queue clientQueue = new Queue(queueName)
+        final FanoutExchange serverExchange = new FanoutExchange(RabbitConfiguration.SERVER_EXCHANGE_NAME)
         admin.declareQueue(clientQueue);
         admin.declareBinding(BindingBuilder.bind(clientQueue).to(serverExchange))
     }
 
-    private WildPokemonEvent receiveMessage(String queueName) {
-        Message message = rabbitTemplate.receive(queueName)
+    private static boolean destroyQueues(final AmqpAdmin admin, final List<String> queueNames) {
+        queueNames.each { admin.deleteQueue(it) }
+        return true
+    }
+
+    private PokemonSighting receiveMessage(final String queue) {
+        final Message message = rabbitTemplate.receive(queue)
         try {
-            return objectMapper.readValue(message.getBody(), WildPokemonEvent.class)
-        } catch (IOException e) {
-            String body = new String(message.getBody());
-            LOG.error("failed to parse messages: " + body, e);
+            return objectMapper.readValue(message.getBody(), PokemonSighting.class)
+        } catch (final IOException e) {
+            LOG.error("Failed to parse message as a Pokemon Sighting.", e)
+            return null
         }
-        null
     }
 }
