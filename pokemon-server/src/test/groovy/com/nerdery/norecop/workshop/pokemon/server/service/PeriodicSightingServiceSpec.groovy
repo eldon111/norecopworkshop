@@ -39,7 +39,7 @@ class PeriodicSightingServiceSpec extends Specification {
                 new CoordinateSystem(100, 100),
                 new SightingCacheService(cache),
                 sender,
-                new PeriodicSightingService.Configuration(millis)
+                new PeriodicSightingService.Configuration(true, millis, 0)
         )
     }
 }
