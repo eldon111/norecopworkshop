@@ -1,6 +1,5 @@
 package integration.com.nerdery.norecop.workshop.pokemon.server
 
-import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.Application
 import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
@@ -8,21 +7,16 @@ import com.nerdery.norecop.workshop.pokemon.server.model.Location
 import com.nerdery.norecop.workshop.pokemon.server.model.PokeballThrow
 import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.ThrownPokeballEventReceiver
 import com.nerdery.norecop.workshop.pokemon.server.service.CaptureCacheService
-import com.nerdery.norecop.workshop.pokemon.server.service.PokeballThrowConsumer
 import com.nerdery.norecop.workshop.pokemon.server.service.SightingCacheService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.amqp.core.AmqpAdmin
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.SpringApplicationContextLoader
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
 import spock.lang.Specification
-import spock.lang.Stepwise
 
 @ContextConfiguration(classes = [Application])
 @ActiveProfiles("integration")

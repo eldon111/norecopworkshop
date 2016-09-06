@@ -2,30 +2,34 @@ package com.nerdery.norecop.workshop.pokemon.client.rabbit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nerdery.norecop.workshop.pokemon.client.model.PokemonSighting;
-import com.nerdery.norecop.workshop.pokemon.client.service.PokemonService;
-import org.apache.log4j.Logger;
+import com.nerdery.norecop.workshop.pokemon.client.service.PokemonTrainerService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.Message;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+@Component
 public class PokemonSightingReceiver {
-    private static final Logger LOG = Logger.getLogger(PokemonSightingReceiver.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PokemonSightingReceiver.class);
+
+    private final PokemonTrainerService trainerService;
+    private final ObjectMapper objectMapper;
 
     @Autowired
-    private PokemonService pokemonService;
-
-    @Autowired
-    private ObjectMapper objectMapper;
+    public PokemonSightingReceiver(final PokemonTrainerService trainerService,
+                                   final ObjectMapper objectMapper) {
+        this.trainerService = trainerService;
+        this.objectMapper = objectMapper;
+    }
 
     public void receiveMessage(Message message) {
         try {
-            PokemonSighting pokemonSighting = objectMapper.readValue(message.getBody(), PokemonSighting.class);
-            pokemonService.processPokemonSighting(pokemonSighting);
+            trainerService.respondToPokemonSighting(objectMapper.readValue(message.getBody(), PokemonSighting.class));
         } catch (IOException e) {
-            String body = new String(message.getBody());
-            LOG.error("failed to parse messages: " + body, e);
+            LOG.error("failed to parse messages: {}", new String(message.getBody()), e);
         }
-
     }
 }

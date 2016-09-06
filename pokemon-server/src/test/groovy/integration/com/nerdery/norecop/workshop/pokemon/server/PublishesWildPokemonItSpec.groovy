@@ -5,7 +5,7 @@ import com.nerdery.norecop.workshop.pokemon.server.Application
 import com.nerdery.norecop.workshop.pokemon.server.model.Location
 import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender
+import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSightingSender
 import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -21,7 +21,6 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
 import spock.lang.Specification
-import spock.lang.Stepwise
 
 @ContextConfiguration(classes = [Application], loader = SpringApplicationContextLoader)
 @ActiveProfiles("integration")
@@ -30,7 +29,7 @@ class PublishesWildPokemonItSpec extends Specification {
     private static final Logger LOG = LoggerFactory.getLogger(PublishesWildPokemonItSpec.class);
 
     @Autowired
-    PokemonSender pokemonSender
+    PokemonSightingSender pokemonSender
 
     @Autowired
     ObjectMapper objectMapper
@@ -61,6 +60,8 @@ class PublishesWildPokemonItSpec extends Specification {
         then:
         receiveMessage(queueName) == sighting
         receiveMessage(RabbitConfiguration.POKEMON_SIGHTINGS_QUEUE_NAME) == sighting
+
+        cleanup:
         destroyQueues(admin, [queueName])
     }
 

@@ -80,10 +80,10 @@ public class PokemonSighting implements Serializable {
     }
 
     public static final class Builder {
-        private UUID id;
+        private UUID id = UUID.randomUUID();
         private Location location;
         private Pokemon pokemon;
-        private LocalDateTime timestamp;
+        private LocalDateTime timestamp = LocalDateTime.now();
 
         public Builder() {}
 

@@ -5,12 +5,12 @@ import com.google.common.cache.CacheBuilder
 import com.nerdery.norecop.workshop.pokemon.server.model.CoordinateSystem
 import com.nerdery.norecop.workshop.pokemon.server.model.Location
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender
+import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSightingSender
 import com.nerdery.norecop.workshop.pokemon.server.test.RegistryHelper
 import spock.lang.Specification
 
 class PeriodicSightingServiceSpec extends Specification {
-    def sender = Mock(PokemonSender)
+    def sender = Mock(PokemonSightingSender)
 
     def "initialize service and cancel after generating one Pokemon"() {
         setup:
@@ -31,7 +31,7 @@ class PeriodicSightingServiceSpec extends Specification {
         return CacheBuilder.newBuilder().build()
     }
 
-    private static PeriodicSightingService configureService(final PokemonSender sender,
+    private static PeriodicSightingService configureService(final PokemonSightingSender sender,
                                                             final Cache<Location, PokemonSighting> cache,
                                                             final int millis) {
         return new PeriodicSightingService(

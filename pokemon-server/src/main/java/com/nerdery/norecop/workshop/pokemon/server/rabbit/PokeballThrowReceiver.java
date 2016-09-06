@@ -12,15 +12,15 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 
 @Component
-public class ThrownPokeballEventReceiver {
-    private static final Logger LOG = LoggerFactory.getLogger(ThrownPokeballEventReceiver.class);
+public class PokeballThrowReceiver {
+    private static final Logger LOG = LoggerFactory.getLogger(PokeballThrowReceiver.class);
 
     private final PokeballThrowConsumer consumer;
     private final ObjectMapper objectMapper;
 
     @Autowired
-    public ThrownPokeballEventReceiver(final PokeballThrowConsumer consumer,
-                                       final ObjectMapper objectMapper) {
+    public PokeballThrowReceiver(final PokeballThrowConsumer consumer,
+                                 final ObjectMapper objectMapper) {
         this.consumer = consumer;
         this.objectMapper = objectMapper;
     }

@@ -14,15 +14,15 @@ import org.springframework.stereotype.Service;
  * Service for sending Pokemon Sightings over RabbitMQ.
  */
 @Service
-public class PokemonSender {
-    private static final Logger LOG = LoggerFactory.getLogger(PokemonSender.class);
+public class PokemonSightingSender {
+    private static final Logger LOG = LoggerFactory.getLogger(PokemonSightingSender.class);
 
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
 
     @Autowired
-    public PokemonSender(final RabbitTemplate rabbitTemplate,
-                         final ObjectMapper objectMapper) {
+    public PokemonSightingSender(final RabbitTemplate rabbitTemplate,
+                                 final ObjectMapper objectMapper) {
         this.rabbitTemplate = rabbitTemplate;
         this.objectMapper = objectMapper;
     }

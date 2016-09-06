@@ -3,7 +3,7 @@ package com.nerdery.norecop.workshop.pokemon.server.service;
 import com.nerdery.norecop.workshop.pokemon.server.PokemonRegistry;
 import com.nerdery.norecop.workshop.pokemon.server.model.CoordinateSystem;
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting;
-import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSender;
+import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSightingSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ public class PeriodicSightingService {
     private PokemonRegistry registry;
     private CoordinateSystem coordinateSystem;
     private SightingCacheService sightingCacheService;
-    private PokemonSender sender;
+    private PokemonSightingSender sender;
     private Configuration configuration;
 
     private final Timer timer = new Timer();
@@ -36,7 +36,7 @@ public class PeriodicSightingService {
     public PeriodicSightingService(final PokemonRegistry registry,
                                    final CoordinateSystem coordinateSystem,
                                    final SightingCacheService sightingCacheService,
-                                   final PokemonSender sender,
+                                   final PokemonSightingSender sender,
                                    final Configuration configuration) {
         this.registry = registry;
         this.coordinateSystem = coordinateSystem;

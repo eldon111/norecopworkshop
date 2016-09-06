@@ -50,17 +50,16 @@ public class RabbitConfiguration {
     }
 
     @Bean
-    public Binding inBoundPokeballBinding(@Qualifier("thrown-pokeballs-queue") final Queue queue,
+    public Binding inboundPokeballBinding(@Qualifier("thrown-pokeballs-queue") final Queue queue,
                                           @Qualifier("client-exchange") final TopicExchange exchange) {
         return BindingBuilder.bind(queue).to(exchange).with("*");
     }
 
     @Bean
-    public Binding outBoundPokemonBinding(@Qualifier("pokemon-queue") final Queue queue,
+    public Binding outboundPokemonBinding(@Qualifier("pokemon-queue") final Queue queue,
                                           @Qualifier("server-exchange") final FanoutExchange exchange) {
         return BindingBuilder.bind(queue).to(exchange);
     }
-
 
     @Bean(name = "pokemon-queue")
     public Queue pokemonQueue() {
