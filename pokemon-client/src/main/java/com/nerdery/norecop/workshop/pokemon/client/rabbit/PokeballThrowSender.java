@@ -28,7 +28,6 @@ public class PokeballThrowSender {
     }
 
     public void sendPokeballThrowEvent(final PokeballThrow pokeballThrow) {
-        LOG.info("Sending Pokemon: " + pokeballThrow);
         try {
             rabbitTemplate.convertAndSend(
                     RabbitConfiguration.CLIENT_EXCHANGE_NAME,
