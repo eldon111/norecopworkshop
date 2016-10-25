@@ -15,9 +15,11 @@ apply plugin: 'spring-boot'
 apply plugin: 'application'
 apply plugin: 'docker'
 
+def author = "${author}"
 version = "${version}"
 group = "${group}"
 mainClassName = "${springBootMainClassName}"
+def publish = "${publish}"
 
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
@@ -50,12 +52,18 @@ dependencies {
 
 task buildDocker(type: Docker, dependsOn: build) {
   applicationName = jar.baseName
+  tagVersion = version + "-" + author
   dockerfile = file('src/main/docker/Dockerfile')
+  registry = "artifacts.nerderylabs.com:5000"
   doFirst {
     copy {
       from jar
       into stageDir
     }
+  }
+
+  if (publish == "true") {
+    push = true
   }
 }
 
