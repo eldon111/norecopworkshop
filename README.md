@@ -23,3 +23,9 @@ Run Integration Tests (Requires docker-compose or other local rabbit instance):
 ```
 ~/norecopworkshop/pokemon-server $ gradle intTest
 ```
+
+Build and Publish pokemon-client
+
+```
+~/norecopworkshop/pokemon-client $ gradle buildDocker -P author=MrBurns -P publish=true
+```
