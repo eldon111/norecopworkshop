@@ -29,3 +29,17 @@ Build and Publish pokemon-client
 ```
 ~/norecopworkshop/pokemon-client $ gradle buildDocker -P author=MrBurns -P publish=true
 ```
+
+Deploy pokemon-client to Rancher
+
+One-time build of deploy script:
+
+```
+docker build -t poke-deploy deploy/
+```
+
+Publish new app version to Rancher:
+
+```
+docker run poke-deploy
+```
