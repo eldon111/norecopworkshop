@@ -38,8 +38,7 @@ public class PokemonTrainerService {
     public void respondToPokemonSighting(final PokemonSighting sighting) {
         LOG.info("{} spotted a {} at location {}!", name, sighting.getPokemon().getName(), sighting.getLocation());
 
-        // Default behavior - throw a Pokeball at the Pokemon immediately.
-        throwPokeballAtPokemon(sighting);
+        // TODO: Throw a Pokeball at that Pokemon!
     }
 
     /**

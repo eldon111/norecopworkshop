@@ -102,7 +102,10 @@ if (poke_client_service_found):
 		"inServiceStrategy": {
 			"launchConfig": {
 				"imageUuid": "docker:{image_name}".format(image_name=poke_client_image_name)
-			}
+			},
+	  		"labels": {
+	  			"io.rancher.container.pull_image": "always"
+	  		}
 		}
 	}
 
@@ -114,13 +117,21 @@ if (poke_client_service_found):
 
 	print ('Waiting for services to upgrade...')
 
+	loading_bar = "|/-\\"
+	loading_index = 0
+
 	while True:
 		try:
-			r = requests.post(url, auth=(api_user, api_pass))
-			json_response = r.json()
-			response_status = json_response['status']
-			print('.')
-			time.sleep(1)
+			sys.stdout.write(loading_bar[loading_index % len(loading_bar)])
+			loading_index += 1
+			sys.stdout.flush()
+			time.sleep(0.25)
+			sys.stdout.write('\b')
+			if(loading_index == 5):
+				loading_index = 0
+				r = requests.post(url, auth=(api_user, api_pass))
+				json_response = r.json()
+				response_status = json_response['status']
 		except:
 			break
 
