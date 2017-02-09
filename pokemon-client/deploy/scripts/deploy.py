@@ -101,11 +101,11 @@ if (poke_client_service_found):
 	payload = {
 		"inServiceStrategy": {
 			"launchConfig": {
-				"imageUuid": "docker:{image_name}".format(image_name=poke_client_image_name)
-			},
-	  		"labels": {
-	  			"io.rancher.container.pull_image": "always"
-	  		}
+				"imageUuid": "docker:{image_name}".format(image_name=poke_client_image_name),
+		  		"labels": {
+		  			"io.rancher.container.pull_image": "always"
+		  		}
+			}
 		}
 	}
 
