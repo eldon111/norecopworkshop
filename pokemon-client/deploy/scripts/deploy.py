@@ -34,45 +34,65 @@ except IndexError:
 
 print("Rancher Environment ID: " + rancher_environment_id)
 
-# Get Rancher Service ID
-
-rancher_service_name = "poke-client-{author}".format(author=author)
-
-rancher_poke_client_image_name = "{registry}:{port}/{name}:{version}-{author}".format(registry='artifacts.nerderylabs.com',port=5000,name='poke-client',version='0.0.1',author=author)
-
-print("Service Image Name: " + rancher_poke_client_image_name)
-
 rancher_service_url = '{url}{path}'.format(url=rancher_url,path='/v1/projects/1a5/services')
 
 print("Rancher Service URL: " + rancher_service_url)
 
-rancher_service_search_url = '{url}{path}?{query}'.format(url=rancher_url,path='/v1/projects/1a5/services',query='name=' + rancher_service_name)
+# Get Rancher Service ID
 
-print("Rancher Service Search URL: " + rancher_service_search_url)
+poke_client_service_name = "poke-client-{author}".format(author=author)
 
-print("Looking for service named " + rancher_service_name)
+poke_client_image_name = "{registry}:{port}/{name}:{version}-{author}".format(registry='artifacts.nerderylabs.com',port=5000,name='poke-client',version='0.0.1',author=author)
 
-service_found = False
+print("Service Image Name: " + poke_client_image_name)
+
+poke_client_service_search_url = '{url}{path}?{query}'.format(url=rancher_url,path='/v1/projects/1a5/services',query='name=' + poke_client_service_name)
+
+print("Rancher Service Search URL: " + poke_client_service_search_url)
+
+print("Looking for service named " + poke_client_service_name)
+
+poke_client_service_found = False
 
 try:
-	r = requests.get(rancher_service_search_url, auth=(api_user, api_pass))
+	r = requests.get(poke_client_service_search_url, auth=(api_user, api_pass))
 	json_response = r.json()
-	rancher_service_id = json_response['data'][0]['id']
-	print("Service '{service}' found.").format(service=rancher_service_name)
-	print("Rancher Service ID: " + rancher_service_id)
-	service_found = True
+	poke_client_service_id = json_response['data'][0]['id']
+
+	print("Service '{service}' found.").format(service=poke_client_service_name)
+	print("Rancher Service ID: " + poke_client_service_id)
+	poke_client_service_found = True
 except IndexError:
-	print("Service '{service}' not found.").format(service=rancher_service_name)
+	print("Service '{service}' not found.").format(service=poke_client_service_name)
+
+rabbit_service_name = "rabbit"
+
+rabbit_service_search_url = '{url}{path}?{query}'.format(url=rancher_url,path='/v1/projects/1a5/services',query='name=' + rabbit_service_name)
+
+print("Looking for service named " + rabbit_service_name)
+
+rabbit_service_found = False
+
+try:
+	r = requests.get(rabbit_service_search_url, auth=(api_user, api_pass))
+	json_response = r.json()
+	rabbit_service_id = json_response['data'][0]['id']
+
+	print("Service '{service}' found.").format(service=rabbit_service_name)
+	print("Rancher Service ID: " + rabbit_service_id)
+	rabbit_service_found = True
+except IndexError:
+	print("Service '{service}' not found.").format(service=rabbit_service_name)
 
 url = rancher_service_url
 	
 # If service found, upgrade it
-if (service_found):
-	print("Upgrading service '{service}'").format(service=rancher_service_name)
+if (poke_client_service_found):
+	print("Upgrading service '{service}'").format(service=poke_client_service_name)
 
 	# Upgrade
 
-	url = rancher_service_url + "/{service_id}?action={action}".format(service_id=rancher_service_id,action='upgrade')
+	url = rancher_service_url + "/{service_id}?action={action}".format(service_id=poke_client_service_id,action='upgrade')
 
 	headers = {
 		'Content-Type': 'application/json',
@@ -81,7 +101,7 @@ if (service_found):
 	payload = {
 		"inServiceStrategy": {
 			"launchConfig": {
-				"imageUuid": "docker:{image_name}".format(image_name=rancher_poke_client_image_name)
+				"imageUuid": "docker:{image_name}".format(image_name=poke_client_image_name)
 			}
 		}
 	}
@@ -90,7 +110,7 @@ if (service_found):
 
 	# Finish Upgrade
 
-	url = rancher_service_url + "/{service_id}?action={action}".format(service_id=rancher_service_id,action='finishupgrade')
+	url = rancher_service_url + "/{service_id}?action={action}".format(service_id=poke_client_service_id,action='finishupgrade')
 
 	print ('Waiting for services to upgrade...')
 
@@ -106,7 +126,7 @@ if (service_found):
 
 # Otherwise, create it
 else:
-	print("Creating service '{service}'").format(service=rancher_service_name)
+	print("Creating service '{service}'").format(service=poke_client_service_name)
 
 	headers = {
 		'Content-Type': 'application/json',
@@ -116,7 +136,10 @@ else:
 		"description": author + "'s poke-client",
 		"environmentId": rancher_environment_id,
 		"launchConfig": {
-	  		"imageUuid": "docker:{image_name}".format(image_name=rancher_poke_client_image_name)
+	  		"imageUuid": "docker:{image_name}".format(image_name=poke_client_image_name),
+	  		"labels": {
+	  			"io.rancher.container.pull_image": "always"
+	  		}
 		},
 		"name": "poke-client-{author}".format(author=author),
 		"scale": 1,
@@ -124,5 +147,22 @@ else:
 	}
 
 	r = requests.post(url, headers=headers, data=json.dumps(payload), auth=(api_user, api_pass))
+	json_response = r.json()
+
+	print("Created service at: " + json_response['links']['self'])
+
+	if rabbit_service_found:
+		url = json_response['actions']['addservicelink']
+
+		payload = {
+			"serviceLink": {
+				"name": "rabbit",
+				"serviceId": rabbit_service_id
+			}
+		}
+
+		r = requests.post(url, headers=headers, data=json.dumps(payload), auth=(api_user, api_pass))
+	else:
+		print("Unable to create service link; no rabbit service found.")
 
 print("Deploy Complete!")

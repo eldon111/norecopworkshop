@@ -14,11 +14,10 @@ FROM python:2.7
 MAINTAINER rholt
 
 # Environment Variables
-ENV RANCHER_URL={Rancher URL}
-ENV RANCHER_ENV={Rancher Stack Name}
-ENV AUTHOR={Your Team Name}
-ENV API_USER={Rancher API Username}
-ENV API_PASS={Rancher API Password}
+ENV RANCHER_URL=https://rancher.nerderylabs.com
+ENV RANCHER_ENV=NORECOP-Workshop
+ENV API_USER=A8C5EBE32200B66AB7FF
+ENV API_PASS=TrLdAgXmaJheKo5gGqN4ajTrw1U7kicAvgnovfpe
 
 # Copy the scripts folder inside the container
 ADD /scripts /scripts
