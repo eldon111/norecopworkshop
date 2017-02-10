@@ -1,8 +1,14 @@
 ## Workshop Instructions
 
-Edit `pokemon-client/src/main/resources/application.properties`, set author to your user name.
+Edit `pokemon-client/src/main/resources/application.properties`, set `player.name` to your desired user name (alpha lower case only, no spaces or punctuation please). In subsequent commands, go ahead and replace `yourusername` with the user name you've chosen here.
 
 *NOTE* Commands after this point should be executed in the pokemon-client directory!
+
+Log into artifacts.nerderylabs.com. When prompted, use your Nerdery LDAP credentials:
+
+```
+docker login artifacts.nerderylabs.com:5000
+```
 
 Build your Pokemon client and publish to Nerdery artifacts server:
 ```
