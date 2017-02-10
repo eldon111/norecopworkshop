@@ -6,6 +6,8 @@ import com.nerdery.norecop.workshop.pokemon.client.rabbit.PokeballThrowSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Random;
+
 /**
  * This service is called whenever your trainer receives word that a Pokemon was sighted.
  * The trainer receives the location and information about the Pokemon that was sighted,
@@ -17,6 +19,8 @@ public class PokemonTrainerService {
 
     private final String name;
     private final PokeballThrowSender sender;
+
+    private final Random random = new Random();
 
     /**
      * Create a new Pokemon Trainer service.
@@ -38,7 +42,7 @@ public class PokemonTrainerService {
     public void respondToPokemonSighting(final PokemonSighting sighting) {
         LOG.info("{} spotted a {} at location {}!", name, sighting.getPokemon().getName(), sighting.getLocation());
 
-        // TODO: Throw a Pokeball at that Pokemon!
+        throwPokeballAtPokemon(sighting, random.nextInt(6));
     }
 
     /**
@@ -47,11 +51,13 @@ public class PokemonTrainerService {
      * Sends a message over RabbitMQ to the server indicating that this trainer is trying to catch a Pokemon.
      *
      * @param sighting The sighting to target.
+     * @param slot The party slot to keep this Pokemon in. Valid values are 0 to 5; any other value will result
+     *             in the Pokemon being released.
      */
-    private void throwPokeballAtPokemon(final PokemonSighting sighting) {
+    private void throwPokeballAtPokemon(final PokemonSighting sighting, final int slot) {
         LOG.info("{} is throwing a Pokeball at location {} to capture {}!",
                 name, sighting.getLocation(), sighting.getPokemon().getName());
 
-        sender.sendPokeballThrowEvent(new PokeballThrow(sighting.getLocation(), name));
+        sender.sendPokeballThrowEvent(new PokeballThrow(sighting.getLocation(), name, slot));
     }
 }

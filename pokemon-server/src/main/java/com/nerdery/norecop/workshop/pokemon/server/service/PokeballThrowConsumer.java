@@ -37,9 +37,9 @@ public class PokeballThrowConsumer {
     }
 
     private void handleCapture(final PokeballThrow pokeballThrow, final PokemonSighting sighting) {
-        LOG.info("[{}] Trainer captured Pokemon \'{}\' with {} CP at Location {}", pokeballThrow.getTrainerName(),
-                sighting.getPokemon().getName(), sighting.getPokemon().getCapturePoints(), pokeballThrow.getLocation());
-        captureCacheService.capturePokemon(pokeballThrow.getTrainerName(), sighting.getPokemon());
+        LOG.info("[{}] Trainer captured Pokemon \'{}\' with {} CP at Location {}, and placed it in slot {}", pokeballThrow.getTrainerName(),
+                sighting.getPokemon().getName(), sighting.getPokemon().getCapturePoints(), pokeballThrow.getLocation(), pokeballThrow.getSlot());
+        captureCacheService.capturePokemon(pokeballThrow.getTrainerName(), sighting.getPokemon(), pokeballThrow.getSlot());
     }
 
     private void handleMiss(final PokeballThrow pokeballThrow) {

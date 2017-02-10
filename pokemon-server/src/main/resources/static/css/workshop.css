@@ -1,0 +1,40 @@
+.img-center {
+    position: absolute;
+    margin: auto auto 32px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.pokemon .thumb {
+    width: 64px;
+    height: 64px;
+    background-color: white;
+    border-radius: 10px;
+    margin: auto;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+footer {
+    margin: 50px 0;
+}
+
+.team {
+    margin: 10px;
+    padding: 5px;
+    border: solid 2px black;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+}
+
+.team.odd {
+    background-color: #d0d0d0;
+}
+
+.null-name {
+    visibility: hidden;
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="NORECOP + Pokémon"/>
+    <meta name="author" content="Justin Mullin"/>
+
+    <title>NORECOP Workshop</title>
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="/css/workshop.css" rel="stylesheet"/>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h2 class="page-header">Teams!</h2>
+        </div>
+        <div th:each="team, i : ${teams}" class="col-lg-4">
+            <div th:class="${(i.isEven() ? 'even' : 'odd') + ' team'}">
+                <div class="row">
+                    <div th:each="pokemon : ${team.party}" class="col-lg-4 text-center pokemon">
+                        <div class="thumb">
+                            <img class="img-responsive img-center" th:src="${'/images/'+pokemon.id+'.png'}" th:alt="${pokemon.name}"/>
+                        </div>
+                        <p class="bold">
+                            <strong th:if="${pokemon.id != 0}" th:text="${pokemon.name + ' (' + pokemon.capturePoints + ')'}">Name</strong>
+                            <strong th:if="${pokemon.id == 0}" class="null-name">N/A</strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h4 class="text-center" th:text="${team.trainer + ' (total CP: ' + team.totalCapturePoints + ')'}">Trainer (0)</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/jquery.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+
+<script>
+    function startRefresh() {
+        $.get('', function(data) {
+            $(document.body).html(data);
+        });
+    }
+    $(function() {
+        setTimeout(startRefresh,1000);
+    });
+</script>
+
+</body>
+
+</html>
