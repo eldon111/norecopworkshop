@@ -2,6 +2,8 @@
 
 Edit `pokemon-client/src/main/resources/application.properties`, set author to your user name.
 
+*NOTE* Commands after this point should be executed in the pokemon-client directory!
+
 Build your Pokemon client and publish to Nerdery artifacts server:
 ```
 gradle buildDocker -P author=yourusername -P publish=true
