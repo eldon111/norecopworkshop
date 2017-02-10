@@ -1,9 +1,33 @@
-##Pokemon service
+## Workshop Instructions
+
+Edit `pokemon-client/src/main/resources/application.properties`, set author to your user name.
+
+Build your Pokemon client and publish to Nerdery artifacts server:
+```
+gradle buildDocker -P author=yourusername -P publish=true
+```
+
+Build deploy script to docker image (only need to do this the first time):
+```
+docker build -t poke-deploy deploy/
+```
+
+Run deploy script:
+```
+docker run -e "AUTHOR=yourusername" poke-deploy
+```
+
+Your Pokemon client should now be running on the server and catching Pokemon. From here, make any edits to your logic you'd like, then repeat the client build and deploy script steps to send the latest version up.
+
+
+
+
+## Local development and testing
 
 Run rabbit:
 
 ```
-~/norecopworkshop $ docker-compose up
+~/norecopworkshop $ docker-compose up rabbit
 ```
 
 Start Service (Requires docker-compose or other local rabbit instance):
@@ -22,24 +46,4 @@ Run Integration Tests (Requires docker-compose or other local rabbit instance):
 
 ```
 ~/norecopworkshop/pokemon-server $ gradle intTest
-```
-
-Build and Publish pokemon-client
-
-```
-~/norecopworkshop/pokemon-client $ gradle buildDocker -P author=MrBurns -P publish=true
-```
-
-Deploy pokemon-client to Rancher
-
-One-time build of deploy script:
-
-```
-docker build -t poke-deploy deploy/
-```
-
-Publish new app version to Rancher:
-
-```
-docker run poke-deploy
 ```
