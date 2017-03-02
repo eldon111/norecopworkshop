@@ -1,0 +1,96 @@
+body {
+    background-color: #000000;
+    padding: 50px;
+    color: #ffffff;
+    /*font-family: 'Anton', sans-serif;*/
+    font-family: 'Teko', sans-serif;
+}
+
+table {
+    width: 100%
+}
+
+table th,
+table td {
+    padding: 10px 10px 8px;
+    vertical-align: middle;
+}
+
+table thead th {
+    background-color: #ffc13b;
+    text-transform: uppercase;
+    color: #000000;
+    font-size: 24px;
+    text-align: left;
+}
+
+table tbody tr {
+    border-bottom: 2px solid #ffc13b;
+}
+
+table tbody tr:nth-child(even) td {
+    background-color: #333333;
+}
+
+.score {
+    text-align: center;
+}
+
+table tbody .score {
+    font-size: 48px;
+    color: #ffc13b;
+}
+
+table tbody .name {
+    font-size: 36px;
+}
+
+table tbody .pokemon {
+    text-align: center;
+}
+
+.pimage {
+    display: inline-blockblock;
+    border-radius: 4px;
+    width: 48px;
+    border: 2px solid #ffffff;
+}
+
+.pname {
+    font-size: 24px;;
+}
+
+.pscore {
+    color: #ffc13b;
+    font-size: 30px;
+    line-height: 1;
+}
+
+@media (min-width: 1300px) {
+    table tbody .pokemon {
+        text-align: left;
+    }
+
+    .pimage {
+        display: block;
+    }
+
+    .media:before, .grid:after {
+        content: " ";
+        display: table; }
+    .media:after {
+        clear: both; }
+
+    .media-element,
+    .media-bd {
+        float: left
+    }
+
+    .media-element {
+        margin-bottom: 0;
+    }
+
+    .media-bd {
+        padding-left: 10px;
+    }
+}
