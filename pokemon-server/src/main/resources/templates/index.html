@@ -21,14 +21,24 @@
 <script src="scripts/jquery.js"></script>
 
 <script>
+    function getParameterByName(name) {
+        var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+        return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    }
+
+    var refreshRate = getParameterByName("delay");
+    var refreshEnabled = getParameterByName("autoRefresh");
+
     function startRefresh() {
         $.get('/teams', function (data) {
             $("table").html(data);
-            setTimeout(startRefresh, 1000);
+            setTimeout(startRefresh, refreshRate || 5000);
         });
     }
     $(function () {
-        setTimeout(startRefresh, 1000);
+        if(refreshEnabled == null || refreshEnabled == "true") {
+            setTimeout(startRefresh, refreshRate || 5000);
+        }
     });
 </script>
 
