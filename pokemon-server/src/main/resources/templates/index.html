@@ -16,41 +16,15 @@
 
 <body>
 
-<table>
-    <thead>
-    <tr>
-        <th class="score">Score</th>
-        <th class="name">Name</th>
-        <th class="pokemon" colspan="6">Pokemon Captured</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <tr th:each="team, i : ${teams}">
-        <td class="score" th:text="${team.totalCapturePoints}">123</td>
-        <td class="name" th:text="${team.trainer}">Red</td>
-        <td class="pokemon" th:each="pokemon : ${team.party}">
-            <div class="media">
-                <div class="media-element">
-                    <img th:src="${'images/'+pokemon.id+'.png'}" th:alt="${pokemon.name}" class="pimage" src="images/94.png" alt="Gengar">
-                </div>
-                <div class="media-bd">
-                    <div class="pname" th:text="${pokemon.name}">Gengar</div>
-                    <div class="pscore" th:text="${pokemon.capturePoints}">93</div>
-                </div>
-            </div>
-        </td>
-    </tr>
-    </tbody>
-</table>
-
+<table th:replace="teams"></table>
 
 <script src="scripts/jquery.js"></script>
 
 <script>
     function startRefresh() {
-        $.get('', function (data) {
-            $(document.body).html(data);
+        $.get('/teams', function (data) {
+            $("table").html(data);
+            setTimeout(startRefresh, 1000);
         });
     }
     $(function () {

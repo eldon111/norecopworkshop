@@ -27,6 +27,7 @@ public class PeriodicSightingService {
     private PokemonRegistry registry;
     private CoordinateSystem coordinateSystem;
     private SightingCacheService sightingCacheService;
+    private CaptureCacheService captureCacheService;
     private PokemonSightingSender sender;
     private Configuration configuration;
 
@@ -36,11 +37,13 @@ public class PeriodicSightingService {
     public PeriodicSightingService(final PokemonRegistry registry,
                                    final CoordinateSystem coordinateSystem,
                                    final SightingCacheService sightingCacheService,
+                                   final CaptureCacheService captureCacheService,
                                    final PokemonSightingSender sender,
                                    final Configuration configuration) {
         this.registry = registry;
         this.coordinateSystem = coordinateSystem;
         this.sightingCacheService = sightingCacheService;
+        this.captureCacheService = captureCacheService;
         this.sender = sender;
         this.configuration = configuration;
     }
@@ -53,14 +56,7 @@ public class PeriodicSightingService {
         if (configuration.isEnabled()) {
             LOG.info("[STARTUP] Initializing the sighting service with {}ms between sightings. (Startup Delay = {}ms)",
                     configuration.getMillisBetweenSightings(), configuration.getMillisInitialDelay());
-            timer.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    final PokemonSighting sighting = getRandomizedPokemonSighting();
-                    sightingCacheService.registerSighting(sighting);
-                    sender.sendPokemon(sighting);
-                }
-            }, configuration.getMillisInitialDelay(), configuration.getMillisBetweenSightings());
+            timer.schedule(sightingsTask(), configuration.getMillisInitialDelay());
         } else {
             LOG.warn("[STARTUP] The PeriodicSightingService is disabled by configuration - no Pokemon Sightings will be generated.");
         }
@@ -70,6 +66,20 @@ public class PeriodicSightingService {
     public void stop() {
         LOG.debug("[SHUTDOWN] Shutting down the sighting service.");
         timer.cancel();
+    }
+
+    private TimerTask sightingsTask() {
+        return new TimerTask() {
+            @Override
+            public void run() {
+                final PokemonSighting sighting = getRandomizedPokemonSighting();
+                sightingCacheService.registerSighting(sighting);
+                sender.sendPokemon(sighting);
+
+                int numPlayers = captureCacheService.getAllTrainers().size();
+                timer.schedule(sightingsTask(), configuration.getMillisBetweenSightings() / Math.max(1, numPlayers));
+            }
+        };
     }
 
     private PokemonSighting getRandomizedPokemonSighting() {

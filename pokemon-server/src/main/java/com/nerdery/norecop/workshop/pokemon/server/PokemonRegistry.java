@@ -20,12 +20,12 @@ import java.util.Set;
 public class PokemonRegistry {
     private static final Logger LOG = LoggerFactory.getLogger(PokemonRegistry.class);
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final int maxCapturePoints = 142;
 
     private final Set<PokemonSpecification> specifications;
     private final PokemonSpecification[] selector;
 
     private int totalSelectionWeight = 0;
+    private int maxRarity = 0;
 
     private PokemonRegistry(final Set<PokemonSpecification> specifications) {
         this.specifications = specifications;
@@ -33,7 +33,11 @@ public class PokemonRegistry {
         specifications.toArray(selector);
 
         for(PokemonSpecification pokemon : selector) {
-            totalSelectionWeight += (maxCapturePoints - pokemon.minimumCapturePoints);
+            maxRarity = Math.max(pokemon.minimumCapturePoints + 1, maxRarity);
+        }
+
+        for(PokemonSpecification pokemon : selector) {
+            totalSelectionWeight += (maxRarity - pokemon.minimumCapturePoints);
         }
     }
 
@@ -78,7 +82,7 @@ public class PokemonRegistry {
         int randomWeight = RANDOM.nextInt(totalSelectionWeight);
 
         for(PokemonSpecification pokemon : selector) {
-            weightSoFar += (maxCapturePoints - pokemon.minimumCapturePoints);
+            weightSoFar += (maxRarity - pokemon.minimumCapturePoints);
             if(randomWeight <= weightSoFar) return pokemon;
         }
 

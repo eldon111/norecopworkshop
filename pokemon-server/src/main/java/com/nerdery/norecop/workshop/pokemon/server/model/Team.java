@@ -30,7 +30,7 @@ public class Team {
         this.party = party;
     }
 
-    public int getTotalCapturePoints() {
+    public Integer getTotalCapturePoints() {
         return totalCapturePoints;
     }
 

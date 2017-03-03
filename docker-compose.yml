@@ -3,7 +3,7 @@ rabbit:
   ports:
     - "15672:15672"
 server:
-  image: com.nerdery/poke-server:0.0.1
+  image: com.nerdery/poke-server:0.0.2
   ports:
     - "8080:8080"
   links:
@@ -16,7 +16,11 @@ client-blue:
   image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-blue
   links:
     - rabbit
-client-green:
-  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-green
+client-karp:
+  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-karp
+  links:
+    - rabbit
+client-ash:
+  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-ash
   links:
     - rabbit

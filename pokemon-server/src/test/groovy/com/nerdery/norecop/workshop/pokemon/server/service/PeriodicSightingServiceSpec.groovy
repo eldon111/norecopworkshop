@@ -38,6 +38,7 @@ class PeriodicSightingServiceSpec extends Specification {
                 RegistryHelper.REGISTRY,
                 new CoordinateSystem(100, 100),
                 new SightingCacheService(cache),
+                new CaptureCacheService(),
                 sender,
                 new PeriodicSightingService.Configuration(true, millis, 0)
         )

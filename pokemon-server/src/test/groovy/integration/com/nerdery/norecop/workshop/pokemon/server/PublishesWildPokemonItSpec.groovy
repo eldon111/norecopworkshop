@@ -2,18 +2,14 @@ package integration.com.nerdery.norecop.workshop.pokemon.server
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nerdery.norecop.workshop.pokemon.server.Application
+import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
 import com.nerdery.norecop.workshop.pokemon.server.model.Location
 import com.nerdery.norecop.workshop.pokemon.server.model.Pokemon
 import com.nerdery.norecop.workshop.pokemon.server.model.PokemonSighting
 import com.nerdery.norecop.workshop.pokemon.server.rabbit.PokemonSightingSender
-import com.nerdery.norecop.workshop.pokemon.server.config.RabbitConfiguration
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.amqp.core.AmqpAdmin
-import org.springframework.amqp.core.BindingBuilder
-import org.springframework.amqp.core.FanoutExchange
-import org.springframework.amqp.core.Message
-import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.*
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.SpringApplicationContextLoader

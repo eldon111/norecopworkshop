@@ -7,7 +7,8 @@ body {
 }
 
 table {
-    width: 100%
+    width: 100%;
+    table-layout: fixed;
 }
 
 table th,
@@ -43,6 +44,7 @@ table tbody .score {
 
 table tbody .name {
     font-size: 36px;
+    white-space: nowrap;
 }
 
 table tbody .pokemon {
@@ -50,20 +52,24 @@ table tbody .pokemon {
 }
 
 .pimage {
-    display: inline-blockblock;
+    display: inline-block;
     border-radius: 4px;
     width: 48px;
     border: 2px solid #ffffff;
 }
 
 .pname {
-    font-size: 24px;;
+    font-size: 24px;
 }
 
 .pscore {
     color: #ffc13b;
     font-size: 30px;
     line-height: 1;
+}
+
+#buffer {
+    display: none;
 }
 
 @media (min-width: 1300px) {
