@@ -24,8 +24,7 @@ public class PokemonRegistry {
     private final Set<PokemonSpecification> specifications;
     private final PokemonSpecification[] selector;
 
-    private int totalSelectionWeight = 0;
-    private int maxRarity = 0;
+    private int totalFrequencyWeight = 0;
 
     private PokemonRegistry(final Set<PokemonSpecification> specifications) {
         this.specifications = specifications;
@@ -33,11 +32,7 @@ public class PokemonRegistry {
         specifications.toArray(selector);
 
         for(PokemonSpecification pokemon : selector) {
-            maxRarity = Math.max(pokemon.minimumCapturePoints + 1, maxRarity);
-        }
-
-        for(PokemonSpecification pokemon : selector) {
-            totalSelectionWeight += (maxRarity - pokemon.minimumCapturePoints);
+            totalFrequencyWeight += pokemon.frequency;
         }
     }
 
@@ -79,10 +74,10 @@ public class PokemonRegistry {
 
     private PokemonSpecification select() {
         int weightSoFar = 0;
-        int randomWeight = RANDOM.nextInt(totalSelectionWeight);
+        int randomWeight = RANDOM.nextInt(totalFrequencyWeight);
 
         for(PokemonSpecification pokemon : selector) {
-            weightSoFar += (maxRarity - pokemon.minimumCapturePoints);
+            weightSoFar += pokemon.frequency;
             if(randomWeight <= weightSoFar) return pokemon;
         }
 
@@ -128,12 +123,13 @@ public class PokemonRegistry {
 
     private static PokemonSpecification parseLine(final int id, final String line) {
         final String[] splits = line.split(",");
-        if (splits.length == 3) {
+        if (splits.length == 4) {
             return new PokemonSpecification(
                     id,
                     splits[0],
                     Integer.parseInt(splits[1]),
-                    Integer.parseInt(splits[2])
+                    Integer.parseInt(splits[2]),
+                    Integer.parseInt(splits[3])
             );
         }
 
@@ -145,15 +141,18 @@ public class PokemonRegistry {
         private final String name;
         private final int minimumCapturePoints;
         private final int maximumCapturePoints;
+        private final int frequency;
 
         public PokemonSpecification(final int id,
                                     final String name,
                                     final int minimumCapturePoints,
-                                    final int maximumCapturePoints) {
+                                    final int maximumCapturePoints,
+                                    final int frequency) {
             this.id = id;
             this.name = name;
             this.minimumCapturePoints = minimumCapturePoints;
             this.maximumCapturePoints = maximumCapturePoints;
+            this.frequency = frequency;
         }
 
         public int getId() {
@@ -172,6 +171,10 @@ public class PokemonRegistry {
             return maximumCapturePoints;
         }
 
+        int getFrequency() {
+            return frequency;
+        }
+
         public boolean equals(Object other) {
             if (other != null && other instanceof PokemonSpecification) {
                 final PokemonSpecification specification = (PokemonSpecification) other;
@@ -180,6 +183,7 @@ public class PokemonRegistry {
                         .append(name, specification.name)
                         .append(minimumCapturePoints, specification.minimumCapturePoints)
                         .append(maximumCapturePoints, specification.maximumCapturePoints)
+                        .append(frequency, specification.frequency)
                         .isEquals();
             }
 
@@ -191,7 +195,8 @@ public class PokemonRegistry {
                     .append(id)
                     .append(name)
                     .append(minimumCapturePoints)
-                    .append(maximumCapturePoints).toHashCode();
+                    .append(maximumCapturePoints)
+                    .append(frequency).toHashCode();
         }
     }
 }

@@ -8,9 +8,9 @@ public final class RegistryHelper {
 
     private static Set<PokemonRegistry.PokemonSpecification> loadExpectedPokemon() {
         final Set<PokemonRegistry.PokemonSpecification> specifications = new HashSet<>()
-        specifications.add(new PokemonRegistry.PokemonSpecification(1, "Squirtle", 1, 100))
-        specifications.add(new PokemonRegistry.PokemonSpecification(2, "Charmander", 2, 100))
-        specifications.add(new PokemonRegistry.PokemonSpecification(3, "Bulbasaur", 3, 100))
+        specifications.add(new PokemonRegistry.PokemonSpecification(1, "Squirtle", 1, 100, 10))
+        specifications.add(new PokemonRegistry.PokemonSpecification(2, "Charmander", 2, 100, 10))
+        specifications.add(new PokemonRegistry.PokemonSpecification(3, "Bulbasaur", 3, 100, 10))
         return specifications
     }
 
