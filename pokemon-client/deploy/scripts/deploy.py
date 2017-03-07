@@ -8,13 +8,14 @@ import time
 rancher_url = os.environ["RANCHER_URL"]
 rancher_env = os.environ["RANCHER_ENV"]
 author = os.environ["AUTHOR"]
-version = os.environ["VERSION"]
+version = os.environ.get("VERSION", "0.0.1")
 api_user = os.environ["API_USER"]
 api_pass = os.environ["API_PASS"]
 
 print("Rancher URL: " + rancher_url)
 print("Rancher Environment: " + rancher_env)
 print("Author: " + author)
+print("Version: " + version)
 print("API USER: " + api_user)
 print("API PASS: " + api_pass)
 

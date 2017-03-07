@@ -27,8 +27,18 @@ docker run -e "AUTHOR=yourusername" poke-deploy
 
 Your Pokemon client should now be running on the server and catching Pokemon. From here, make any edits to your logic you'd like, then repeat the client build and deploy script steps to send the latest version up.
 
+## (Optional) Upgrading your Pokemon Client
 
+If you've modified your Pokemon Client and would like to deploy the latest version, perform the following steps to upgrade your service:
 
+Edit `pokemon-client/gradle.properties`, set `version` to the latest version number for your application `(e.x. version=0.0.2)`
+
+Run the `poke-deploy` script and specify the new version number:
+```
+docker run -e "AUTHOR=yourusername" -e "VERSION=yourversion" poke-deploy
+```
+
+Win!
 
 ## Local development and testing
 
