@@ -8,6 +8,7 @@ import time
 rancher_url = os.environ["RANCHER_URL"]
 rancher_env = os.environ["RANCHER_ENV"]
 author = os.environ["AUTHOR"]
+version = os.environ["VERSION"]
 api_user = os.environ["API_USER"]
 api_pass = os.environ["API_PASS"]
 
@@ -42,7 +43,7 @@ print("Rancher Service URL: " + rancher_service_url)
 
 poke_client_service_name = "poke-client-{author}".format(author=author)
 
-poke_client_image_name = "{registry}:{port}/{name}:{version}-{author}".format(registry='artifacts.nerderylabs.com',port=5000,name='poke-client',version='0.0.1',author=author)
+poke_client_image_name = "{registry}:{port}/{name}:{version}-{author}".format(registry='artifacts.nerderylabs.com',port=5000,name='poke-client',version=version,author=author)
 
 print("Service Image Name: " + poke_client_image_name)
 
