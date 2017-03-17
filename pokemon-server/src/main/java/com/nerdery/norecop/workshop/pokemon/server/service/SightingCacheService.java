@@ -27,6 +27,8 @@ public class SightingCacheService {
     }
 
     public Optional<PokemonSighting> checkLocation(final Location location) {
-        return Optional.ofNullable(sightings.getIfPresent(location));
+        Optional<PokemonSighting> sighting = Optional.ofNullable(sightings.getIfPresent(location));
+        sightings.invalidate(location);
+        return sighting;
     }
 }

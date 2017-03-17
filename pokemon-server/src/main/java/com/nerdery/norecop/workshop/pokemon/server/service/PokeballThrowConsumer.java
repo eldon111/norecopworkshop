@@ -26,7 +26,7 @@ public class PokeballThrowConsumer {
         this.captureCacheService = captureCacheService;
     }
 
-    public void handlePokeballThrow(final PokeballThrow pokeballThrow) {
+    public synchronized void handlePokeballThrow(final PokeballThrow pokeballThrow) {
         final Optional<PokemonSighting> sighting = sightingCacheService.checkLocation(pokeballThrow.getLocation());
 
         if (sighting.isPresent()) {

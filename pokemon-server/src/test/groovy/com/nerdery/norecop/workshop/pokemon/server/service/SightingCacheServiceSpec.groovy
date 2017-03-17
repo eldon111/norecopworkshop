@@ -14,10 +14,11 @@ class SightingCacheServiceSpec extends Specification {
 
         when:
         service.registerSighting(sighting)
+        def locationResult = service.checkLocation(sighting.location)
 
         then:
-        service.checkLocation(sighting.location).isPresent()
-        service.checkLocation(sighting.location).get() == sighting
+        locationResult.isPresent()
+        locationResult.get() == sighting
     }
 
     def "not find a sighting that does not exist"() {
