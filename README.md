@@ -12,7 +12,7 @@ docker login artifacts.nerderylabs.com:5000
 
 Build your Pokemon client and publish to Nerdery artifacts server:
 ```
-./gradle buildDocker -P author=yourusername -P publish=true
+./gradlew buildDocker -P author=yourusername -P publish=true
 ```
 
 Build deploy script to docker image (only need to do this the first time):
