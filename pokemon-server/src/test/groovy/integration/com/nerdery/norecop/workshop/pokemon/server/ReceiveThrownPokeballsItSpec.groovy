@@ -39,9 +39,9 @@ class ReceiveThrownPokeballsItSpec extends Specification {
     def "make wild pokemon available on an arbitrary queue with bindings"() {
         given:
         final Location location = new Location(1, 1)
-        final Pokemon pokemon = Pokemon.newPokemon("Charmander").withCapturePoints(99).build()
+        final Pokemon pokemon = Pokemon.newPokemon("Charmander", "FIRE").withCapturePoints(99).build()
         final String trainer = "trainer"
-        final PokeballThrow pokeballThrow = new PokeballThrow(location, trainer)
+        final PokeballThrow pokeballThrow = new PokeballThrow(location, trainer, 0)
         final PokemonSighting sighting = PokemonSighting.newSighting()
                 .withRandomId()
                 .withLocation(location)
@@ -79,6 +79,7 @@ class ReceiveThrownPokeballsItSpec extends Specification {
         long elapsedSleep = 0L;
 
         while (!isCaptured && elapsedSleep < timeout) {
+            println(captureCacheService.getPokemonForTrainer(trainer))
             isCaptured = captureCacheService.getPokemonForTrainer(trainer).contains(pokemon)
             if (!isCaptured) {
                 Thread.sleep(increment)
