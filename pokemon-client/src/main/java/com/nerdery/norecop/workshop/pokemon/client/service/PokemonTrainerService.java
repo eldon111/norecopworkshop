@@ -41,7 +41,7 @@ public class PokemonTrainerService {
      */
     public void respondToPokemonSighting(final PokemonSighting sighting) {
         LOG.info("{} spotted a {} at location {}!", name, sighting.getPokemon().getName(), sighting.getLocation());
-
+        LOG.info("responding to pokeon..." + sighting.getPokemon());
         throwPokeballAtPokemon(sighting, random.nextInt(6));
     }
 
@@ -58,6 +58,6 @@ public class PokemonTrainerService {
         LOG.info("{} is throwing a Pokeball at location {} to capture {}!",
                 name, sighting.getLocation(), sighting.getPokemon().getName());
 
-        sender.sendPokeballThrowEvent(new PokeballThrow(sighting.getLocation(), name, slot));
+        sender.sendPokeballThrowEvent(new PokeballThrow(sighting.getLocation(), name, slot, "mykey"));
     }
 }

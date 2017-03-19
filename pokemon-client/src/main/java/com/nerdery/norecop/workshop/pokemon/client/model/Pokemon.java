@@ -53,6 +53,15 @@ public class Pokemon implements Serializable {
         return new Builder().withName(name);
     }
 
+    @Override
+    public String toString() {
+        return "Pokemon{" +
+                "name='" + name + '\'' +
+                ", capturePoints=" + capturePoints +
+                ", type='" + type + '\'' +
+                '}';
+    }
+
     public static final class Builder {
         private String name;
         private int capturePoints = 0;

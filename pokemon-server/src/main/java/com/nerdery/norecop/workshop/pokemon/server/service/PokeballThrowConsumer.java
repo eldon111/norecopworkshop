@@ -18,18 +18,21 @@ public class PokeballThrowConsumer {
 
     private final SightingCacheService sightingCacheService;
     private final CaptureCacheService captureCacheService;
+    private final PlayerKeyCacheService playerKeyCacheService;
 
     @Autowired
     public PokeballThrowConsumer(final SightingCacheService sightingCacheService,
-                                 final CaptureCacheService captureCacheService) {
+                                 final CaptureCacheService captureCacheService,
+                                 final PlayerKeyCacheService playerKeyCacheService) {
         this.sightingCacheService = sightingCacheService;
         this.captureCacheService = captureCacheService;
+        this.playerKeyCacheService = playerKeyCacheService;
     }
 
     public synchronized void handlePokeballThrow(final PokeballThrow pokeballThrow) {
         final Optional<PokemonSighting> sighting = sightingCacheService.checkLocation(pokeballThrow.getLocation());
 
-        if (sighting.isPresent()) {
+        if (sighting.isPresent() && playerKeyCacheService.validate(pokeballThrow)) {
             handleCapture(pokeballThrow, sighting.get());
         } else {
             handleMiss(pokeballThrow);

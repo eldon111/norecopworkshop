@@ -12,14 +12,17 @@ public class PokeballThrow implements Serializable {
     private final Location location;
     private final String trainerName;
     private final int slot;
+    private final String key;
 
     @JsonCreator
     public PokeballThrow(@JsonProperty("location") final Location location,
                          @JsonProperty("trainerName") final String trainerName,
-                         @JsonProperty("slot") final int slot) {
+                         @JsonProperty("slot") final int slot,
+                         @JsonProperty("key") final String key) {
         this.location = location;
         this.trainerName = trainerName;
         this.slot = slot;
+        this.key = key;
     }
 
     public Location getLocation() {
@@ -34,6 +37,8 @@ public class PokeballThrow implements Serializable {
         return slot;
     }
 
+    public String getKey() { return key;}
+
     public boolean equals(final Object other) {
         if (other != null && other instanceof PokeballThrow) {
             final PokeballThrow pokeballThrow = (PokeballThrow)other;
@@ -41,6 +46,7 @@ public class PokeballThrow implements Serializable {
                     .append(location, pokeballThrow.location)
                     .append(trainerName, pokeballThrow.trainerName)
                     .append(slot, pokeballThrow.slot)
+                    .append(key, pokeballThrow.key)
                     .isEquals();
         }
 
@@ -48,11 +54,11 @@ public class PokeballThrow implements Serializable {
     }
 
     public int hashCode() {
-        return new HashCodeBuilder().append(location).append(trainerName).append(slot).toHashCode();
+        return new HashCodeBuilder().append(location).append(trainerName).append(slot).append(key).toHashCode();
     }
 
     @Override
     public String toString() {
-        return "Location => " + location + "; Trainer => " + trainerName + "; Slot => " + slot;
+        return "Location => " + location + "; Trainer => " + trainerName + "; Slot => " + slot + "; Key => " + key;
     }
 }
