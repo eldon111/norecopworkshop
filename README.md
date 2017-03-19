@@ -65,3 +65,30 @@ Run Integration Tests (Requires docker-compose or other local rabbit instance):
 ```
 ~/norecopworkshop/pokemon-server $ gradle intTest
 ```
+
+##Using the security features
+
+Registration: You can manually register and validate via the registration and validate endpoints.
+
+```
+curl localhost:8080/register/{userName}
+```
+
+In this case, userName is your chosen username, and the endpoint will return a new UUID in any case, giving to clue to the user whether it was created or not.
+
+You can validate your registration with the validate endpoint
+
+```
+curl localhost:8080/validate/{userName}/{key}
+```
+
+This will return a 200 response with body "valid" if the key corresponds to user, and a 413 with body "invalid" if they key does not correspond.
+
+If you wish not to use the registration endpoint, you may simply provide a key in your client,
+* If you wish not to use security at all, you may simply continue to use null for the value of key in your client.  This is not recommended as it will leave you vulnerable to attacks from other players.
+* If your client provides a key and there is no key registered for your username, the key will be registered for the user.  You may use any string as a key and no format restrictions are enforced by the API.
+* If the user has an existing key, and there is no provided key in the thrown pokeball event or the keys do not match, the pokemon will not be captured.
+* If the user has an existing key, the pokemon will only be captured if the key provided matches the existing key with the thrown pokeball event.
+* If you forget your key you will have to use a new user.  Attempting to brute force keys from the API
+is not recommended, but attempting to guess UUIDs might be a good way to spend your time if you are
+sufficiently bored and have infinite time.
