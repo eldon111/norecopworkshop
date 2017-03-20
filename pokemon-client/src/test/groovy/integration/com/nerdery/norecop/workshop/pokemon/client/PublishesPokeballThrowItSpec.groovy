@@ -41,7 +41,7 @@ class PublishesPokeballThrowItSpec extends Specification {
 
     def "make wild pokemon available on an arbitrary queue with bindings"() {
         given:
-        final PokeballThrow pokeballThrow = new PokeballThrow(new Location(1, 2), playerConfigurationProperties.getName())
+        final PokeballThrow pokeballThrow = new PokeballThrow(new Location(1, 2), playerConfigurationProperties.getName(), 0, null)
         final String queueName = "it.test.queue.${UUID.randomUUID()}"
         createAndBindClientQueue(admin, queueName)
 

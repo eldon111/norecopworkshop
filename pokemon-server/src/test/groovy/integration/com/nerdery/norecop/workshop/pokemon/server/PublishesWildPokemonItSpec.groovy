@@ -37,7 +37,7 @@ class PublishesWildPokemonItSpec extends Specification {
     AmqpAdmin admin
 
     private final Location location = new Location(1, 1)
-    private final Pokemon pokemon = Pokemon.newPokemon("Charmander").withCapturePoints(99).build()
+    private final Pokemon pokemon = Pokemon.newPokemon("Charmander", "FIRE").withCapturePoints(99).build()
     private final PokemonSighting sighting = PokemonSighting.newSighting()
             .withRandomId()
             .withLocation(location)

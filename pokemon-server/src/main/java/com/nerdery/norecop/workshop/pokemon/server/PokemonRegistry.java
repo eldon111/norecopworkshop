@@ -69,7 +69,7 @@ public class PokemonRegistry {
     }
 
     private Pokemon generatePokemonFromSpecification(final PokemonSpecification specification) {
-        return new Pokemon(specification.id, specification.getName(), determineCapturePoints(specification));
+        return new Pokemon(specification.id, specification.getName(), determineCapturePoints(specification), specification.getType());
     }
 
     private PokemonSpecification select() {
@@ -123,13 +123,14 @@ public class PokemonRegistry {
 
     private static PokemonSpecification parseLine(final int id, final String line) {
         final String[] splits = line.split(",");
-        if (splits.length == 4) {
+        if (splits.length == 5) {
             return new PokemonSpecification(
                     id,
                     splits[0],
                     Integer.parseInt(splits[1]),
                     Integer.parseInt(splits[2]),
-                    Integer.parseInt(splits[3])
+                    Integer.parseInt(splits[3]),
+                    splits[4]
             );
         }
 
@@ -142,17 +143,20 @@ public class PokemonRegistry {
         private final int minimumCapturePoints;
         private final int maximumCapturePoints;
         private final int frequency;
+        private final String type;
 
         public PokemonSpecification(final int id,
                                     final String name,
                                     final int minimumCapturePoints,
                                     final int maximumCapturePoints,
-                                    final int frequency) {
+                                    final int frequency,
+                                    final String type) {
             this.id = id;
             this.name = name;
             this.minimumCapturePoints = minimumCapturePoints;
             this.maximumCapturePoints = maximumCapturePoints;
             this.frequency = frequency;
+            this.type = type;
         }
 
         public int getId() {
@@ -173,6 +177,10 @@ public class PokemonRegistry {
 
         int getFrequency() {
             return frequency;
+        }
+
+        String getType() {
+          return type;
         }
 
         public boolean equals(Object other) {

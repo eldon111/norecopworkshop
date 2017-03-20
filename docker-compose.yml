@@ -2,25 +2,27 @@ rabbit:
   image: rabbitmq:3.6.3-management
   ports:
     - "15672:15672"
-server:
-  image: com.nerdery/poke-server:0.0.2
-  ports:
-    - "8080:8080"
-  links:
-    - rabbit
-client-red:
-  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-red
-  links:
-    - rabbit
-client-blue:
-  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-blue
-  links:
-    - rabbit
-client-karp:
-  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-karp
-  links:
-    - rabbit
-client-ash:
-  image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-ash
-  links:
-    - rabbit
+    - "5672:5672"
+# server:
+#   image: com.nerdery/poke-server:0.0.3
+#   ports:
+#     - "8080:8080"
+#     - "80:80"
+#   links:
+#     - rabbit
+# client-type-test:
+#   image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-insecure
+#   links:
+#     - rabbit
+# client-blue:
+#   image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-secure
+#   links:
+#     - rabbit
+# client-karp:
+#   image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-secure-spoof
+#   links:
+#     - rabbit
+# client-ash:
+#   image: artifacts.nerderylabs.com:5000/poke-client:0.0.1-ash
+#   links:
+#     - rabbit
