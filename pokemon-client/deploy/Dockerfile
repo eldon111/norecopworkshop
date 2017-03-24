@@ -15,7 +15,7 @@ MAINTAINER rholt
 
 # Environment Variables
 ENV RANCHER_URL=https://rancher.nerderylabs.com
-ENV RANCHER_ENV=NORECOP-Workshop
+ENV RANCHER_ENV=NORECOP-Workshoip
 ENV API_USER=A8C5EBE32200B66AB7FF
 ENV API_PASS=TrLdAgXmaJheKo5gGqN4ajTrw1U7kicAvgnovfpe
 

@@ -1,12 +1,20 @@
 package com.nerdery.norecop.workshop.pokemon.client.service;
 
 import com.nerdery.norecop.workshop.pokemon.client.model.PokeballThrow;
+import com.nerdery.norecop.workshop.pokemon.client.model.Pokemon;
 import com.nerdery.norecop.workshop.pokemon.client.model.PokemonSighting;
+import com.nerdery.norecop.workshop.pokemon.client.model.Trainer;
 import com.nerdery.norecop.workshop.pokemon.client.rabbit.PokeballThrowSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Random;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URL;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * This service is called whenever your trainer receives word that a Pokemon was sighted.
@@ -17,10 +25,12 @@ import java.util.Random;
 public class PokemonTrainerService {
     private static final Logger LOG = LoggerFactory.getLogger(PokemonTrainerService.class);
 
-    private final String name;
-    private final PokeballThrowSender sender;
+    private TrainerParsingService trainerParsingService = new TrainerParsingService();
 
-    private final Random random = new Random();
+    private final String name;
+    private final String targetName;
+    private final String key;
+    private final PokeballThrowSender sender;
 
     /**
      * Create a new Pokemon Trainer service.
@@ -29,8 +39,12 @@ public class PokemonTrainerService {
      * @param sender RabbitMQ sender for Pokeball Throws.
      */
     public PokemonTrainerService(final String name,
+                                 final String targetName,
+                                 final String key,
                                  final PokeballThrowSender sender) {
         this.name = name;
+        this.targetName = targetName;
+        this.key = key;
         this.sender = sender;
     }
 
@@ -40,9 +54,31 @@ public class PokemonTrainerService {
      * @param sighting Information about the Pokemon and where it was seen.
      */
     public void respondToPokemonSighting(final PokemonSighting sighting) {
-        LOG.info("{} spotted a {} at location {}!", name, sighting.getPokemon().getName(), sighting.getLocation());
-        LOG.info("responding to pokeon..." + sighting.getPokemon());
-        throwPokeballAtPokemon(sighting, random.nextInt(6));
+        LOG.info("{} spotted a {} at location {}!", name, sighting.getPokemon(), sighting.getLocation());
+        LOG.info("responding to pokemon..." + sighting.getPokemon());
+        List<Trainer> trainers = trainerParsingService.parse(retrieveTrainers());
+
+        Optional<Trainer> me = trainers.stream().filter(t -> t.name.equals(this.targetName)).findFirst();
+
+        me.ifPresent(m -> {
+            LOG.info("my crappiest pokemon: {}", m.getCrappiestPokemon());
+            LOG.info("my best pokemon: {}", m.getBestPokemon());
+        });
+
+        Optional<Pokemon> myCrappiest = me.map(Trainer::getCrappiestPokemon);
+        if (myCrappiest.map(Pokemon::getCapturePoints).orElse(-1) < sighting.getPokemon().getCapturePoints()) {
+            LOG.info("capturing {}!", sighting.getPokemon());
+            throwPokeballAtPokemon(sighting, me.map(Trainer::getCrappiestIndex).orElse(0));
+        }
+    }
+
+    private String retrieveTrainers() {
+        try (InputStream response = new URL("http://pokeserver.nerderylabs.com/teams").openStream()) {
+            return new BufferedReader(new InputStreamReader(response)).lines().collect(Collectors.joining());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
     }
 
     /**
@@ -55,9 +91,6 @@ public class PokemonTrainerService {
      *             in the Pokemon being released.
      */
     private void throwPokeballAtPokemon(final PokemonSighting sighting, final int slot) {
-        LOG.info("{} is throwing a Pokeball at location {} to capture {}!",
-                name, sighting.getLocation(), sighting.getPokemon().getName());
-
-        sender.sendPokeballThrowEvent(new PokeballThrow(sighting.getLocation(), name, slot, "mykey"));
+        sender.sendPokeballThrowEvent(new PokeballThrow(sighting.getLocation(), targetName, slot, key));
     }
 }

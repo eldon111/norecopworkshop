@@ -30,7 +30,11 @@ public class RabbitListenerConfiguration {
 
     @Bean
     public PokemonTrainerService getPokemonTrainerService(final PokeballThrowSender sender) {
-        return new PokemonTrainerService(env.getRequiredProperty("player.name"), sender);
+        return new PokemonTrainerService(
+            env.getRequiredProperty("player.name"),
+            env.getRequiredProperty("player.targetName"),
+            env.getRequiredProperty("player.key"),
+            sender);
     }
 
     @Bean
